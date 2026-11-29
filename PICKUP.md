@@ -30,6 +30,9 @@ alone. No worktrees.
   It calls `~/.runelite/credentials.properties` the legacy method and recommends deleting it. The
   earlier `--insecure-write-credentials` steps here came from memory and were out of date. On
   2026-11-28 the login screen just said "download launcher", and the 22:10 run never got past `LOGIN_SCREEN`.
+  That message is normal until a character is picked. The panel is the white **X** icon, third from the
+  top of the sidebar, tooltip "Jagex Accounts" (`JagexAuthPlugin`, a developer-only plugin in client
+  1.13.8). The log shows it running at 22:18:45 `[measured]`.
 
 **Next:** run `./gradlew run`, log in through the Jagex account panel, and have the operator check:
 1. The smallest resizable window, centred, with all four presets at 50%, 100% and 200%. They should be
