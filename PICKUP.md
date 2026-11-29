@@ -29,6 +29,8 @@ alone. No worktrees.
   in Client arguments and save, then press Play in the Jagex Launcher with RuneLite selected. This
   follows the RuneLite wiki from memory; that page could not be fetched this session. On
   2026-11-28 the Jagex Launcher would not log in.
+  **Update 2026-11-28 22:10:** the file exists again (101 bytes, written 21:59) `[measured: stat,
+  contents not read]`. Whether the dev client now logs in is **not yet checked**.
 
 **Next:** write the credentials file, run `./gradlew run`, and have the operator check:
 1. The smallest resizable window, centred, with all four presets at 50%, 100% and 200%. They should be
@@ -38,6 +40,32 @@ alone. No worktrees.
 4. A strip snapped or dragged in a small window should keep its size while it moves.
 
 Then push, open a PR, and merge once CI passes. **Model:** Opus 5.5 medium.
+
+## Queued after this: compass themes
+
+Operator request, 2026-11-28: themes for the compass, **starting with an Old School RuneScape style
+theme**. Not designed yet — start with `superpowers:brainstorming` (open design space), on its own
+branch off `main` once `smaller-min-lengths` has merged.
+
+What exists today `[measured: grep]`:
+- Every colour lives in `Palette.java` as `static final` constants (Braun-style warm neutrals, one
+  accent: `AMBER` for the caret). About 10 `Palette.` references across `src/main/java`.
+- Labels already use the RuneScape fonts (`FontManager.getRunescapeBoldFont()` / `getRunescapeFont()`
+  in `WayfarerOverlay.java:356`).
+- Marker colours are player-configurable defaults; a theme must decide whether it overrides them.
+
+Open questions for the brainstorm (questions, not decisions):
+1. Is a theme only a palette swap, or does it also change shape (e.g. a stone/bevelled frame like the
+   OSRS interface, sprite-based ends)? Palette-only is a small refactor of `Palette` into a per-theme
+   value; frame art means sprites via `SpriteManager` or bundled PNGs (keep them small — AGENTS.md).
+2. Should the OSRS theme reuse the game's own interface sprites through `SpriteManager`, so it
+   follows the player's resource pack? `[assumed]` that the stone-border sprites are reachable by
+   `SpriteID` gameval constants — check before designing around it.
+3. Does the current Braun palette become the "Wayfarer" default theme, with OSRS as the second?
+4. Config: one `@ConfigItem` enum `theme`, with the existing per-marker colour overrides still
+   winning over the theme? (New key, so no migration needed — but don't rename existing keys.)
+5. Contrast: re-run the 4.5:1 label check (`contrast-sweep.py`) for each theme over bright and dark
+   scenery, since the OSRS brown/gold may not clear it where `SNOW_WHITE` does.
 
 ## How the sizing works (so it isn't re-derived)
 
