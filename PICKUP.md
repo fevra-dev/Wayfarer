@@ -23,16 +23,15 @@ alone. No worktrees.
   at least 8% longer than the one before it, at view 640 / room 268 and UI size 50-200%. It failed
   before the fix ("Godsword 268.0 vs Longsword 256.0 at 1.0x"). It also fails if Longsword's old
   240 minimum is restored, so both halves of the change are needed.
-- **Blocked on login.** The dev client got `401 Unauthorized` because the saved Jagex session had
-  expired. `~/.runelite/credentials.properties` **was deleted** and has to be written again: run
-  `/Applications/RuneLite.app/Contents/MacOS/RuneLite --configure`, put `--insecure-write-credentials`
-  in Client arguments and save, then press Play in the Jagex Launcher with RuneLite selected. This
-  follows the RuneLite wiki from memory; that page could not be fetched this session. On
-  2026-11-28 the Jagex Launcher would not log in.
-  **Update 2026-11-28 22:10:** the file exists again (101 bytes, written 21:59) `[measured: stat,
-  contents not read]`. Whether the dev client now logs in is **not yet checked**.
+- **Login: use the dev client's Jagex account panel, not a credentials file.** The RuneLite wiki
+  (`runelite.wiki.git`, `Using-Jagex-Accounts.md`, read 2026-11-28 `[documented]`) says: launch in
+  developer mode, click the Jagex auth button in the sidebar, choose "Add Jagex Account", log in in
+  the pop-up window, pick a character, then press "Play Now". Later launches only need the last two steps.
+  It calls `~/.runelite/credentials.properties` the legacy method and recommends deleting it. The
+  earlier `--insecure-write-credentials` steps here came from memory and were out of date. On
+  2026-11-28 the login screen just said "download launcher", and the 22:10 run never got past `LOGIN_SCREEN`.
 
-**Next:** write the credentials file, run `./gradlew run`, and have the operator check:
+**Next:** run `./gradlew run`, log in through the Jagex account panel, and have the operator check:
 1. The smallest resizable window, centred, with all four presets at 50%, 100% and 200%. They should be
    four distinct lengths, none touching the minimap or orbs, and only Godsword should stop growing past 100%.
 2. A full window at 100%: it should look the same as before.
