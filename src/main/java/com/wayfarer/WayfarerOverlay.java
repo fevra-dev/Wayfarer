@@ -9,6 +9,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,6 +28,8 @@ import net.runelite.api.TileObject;
 import net.runelite.api.WorldEntity;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
+import net.runelite.api.widgets.Widget;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.VarClientID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.ui.FontManager;
@@ -66,6 +69,19 @@ class WayfarerOverlay extends Overlay
 	private static final int CARET_LENGTH = 6;
 	/** Gap above the centred strip; RuneLite's snap corners inset by the same 5px. */
 	private static final int CENTRED_TOP_MARGIN = 5;
+	/** Clear space kept between the strip's end and the minimap's orbs. */
+	private static final int MINIMAP_GAP = 8;
+	/** The strip is never squeezed shorter than this, however small the window. */
+	private static final int MIN_ROOM = 160;
+	/**
+	 * The top-right minimap block and its orbs in both resizable layouts.
+	 * In fixed mode the minimap sits outside the game view and none of
+	 * these are drawn, so they leave the strip alone.
+	 */
+	private static final int[] MINIMAP_WIDGETS = {
+		InterfaceID.ToplevelOsrsStretch.MAP_CONTAINER, InterfaceID.ToplevelOsrsStretch.ORBS,
+		InterfaceID.ToplevelPreEoc.MAP_CONTAINER, InterfaceID.ToplevelPreEoc.ORBS,
+	};
 	/** Range follows zoom: fraction of the full range left when zoomed all the way in. */
 	private static final double ZOOM_MIN_RANGE_FRACTION = 0.35;
 	/** ...but never narrower than this; at 1-3 tiles the strip empties out. */
@@ -77,11 +93,12 @@ class WayfarerOverlay extends Overlay
 	private static final int LOCAL_TILE_SIZE = 128;
 	private static final int MARKER_DOT_SIZE = 4;
 	private static final int MARKER_MIN_SIZE = 2;
-	/** Map icon height in the marker lane (minimap sprites are ~15px). */
+	/** Map icon height at 100% icon size (minimap sprites are ~15px). */
 	private static final int ICON_SIZE = 13;
 	/**
 	 * Map icons get their own lane below the markers, so dots never sit on
 	 * top of them. The strip only grows by it while an icon group is on.
+	 * Height at 100% icon size; the lane scales with Icon size.
 	 */
 	private static final int ICON_LANE = 16;
 	/** Same icon within this many pixels draws once. */
@@ -93,10 +110,16 @@ class WayfarerOverlay extends Overlay
 	/** Distance as size: dot diameter beside you, and at the range cap. */
 	private static final int MARKER_NEAR_SIZE = 5;
 	private static final int MARKER_FAR_SIZE = 2;
-	/** The marker rail: bottom of the strip, and where distance-as-height puts near things. */
-	private static final int MARKER_RAIL_Y = STRIP_HEIGHT - 5;
-	/** Top of the marker band when distance is shown as height. */
-	private static final int MARKER_FAR_Y = STRIP_HEIGHT - 11;
+	/**
+	 * The marker lane under the labels, at 100% marker size: its height,
+	 * the rail (where near things sit) and the top of the band distance as
+	 * height uses, each measured down from the label band. The lane scales
+	 * with Marker size, so larger dots get a taller lane rather than
+	 * spilling into the letters.
+	 */
+	private static final int MARKER_LANE = STRIP_HEIGHT - LABEL_BAND;
+	private static final int MARKER_RAIL_IN_LANE = 7;
+	private static final int MARKER_FAR_IN_LANE = 1;
 	/** Markers closer than this many tiles fade toward NEAR_FADE_FLOOR. */
 	private static final double NEAR_FADE_TILES = 4.0;
 	private static final double NEAR_FADE_FLOOR = 0.2;
@@ -140,6 +163,11 @@ class WayfarerOverlay extends Overlay
 	private int stripHeight = STRIP_HEIGHT;
 	/** Top of this frame's icon lane: under the markers, or under the labels when markers are off. */
 	private int iconTopY = STRIP_HEIGHT + 1;
+	/** This frame's marker and icon sizing, from Marker size and Icon size. */
+	private double markerScale = 1.0;
+	private int markerRailY = LABEL_BAND + MARKER_RAIL_IN_LANE;
+	private int markerFarY = LABEL_BAND + MARKER_FAR_IN_LANE;
+	private int iconSize = ICON_SIZE;
 
 	/**
 	 * Each marker's shown bearing, keyed by what it marks (the NPC, player
@@ -181,18 +209,31 @@ class WayfarerOverlay extends Overlay
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
-		int stripWidth = config.length().width(client.getViewportWidth());
+		// UI size: the strip is laid out in unscaled pixels (every constant
+		// above) and scaled as a whole when drawn, so letters, markers, icons
+		// and length all grow together and the layout never has to change.
+		double uiSize = config.uiSize() / 100.0;
+		int viewWidth = client.getViewportWidth();
+		int stripWidth = config.length().width(viewWidth, uiSize);
 		// Each lane exists only while something uses it: markers off drops the
 		// marker lane, icons off drops the icon lane, both off leaves the labels.
+		markerScale = config.markerSize() / 100.0;
+		markerRailY = LABEL_BAND + (int) Math.round(MARKER_RAIL_IN_LANE * markerScale);
+		markerFarY = LABEL_BAND + (int) Math.round(MARKER_FAR_IN_LANE * markerScale);
+		double iconScale = config.iconSize() / 100.0;
+		iconSize = (int) Math.round(ICON_SIZE * iconScale);
 		int base = config.showPlayers() || config.showMonsters() || config.showNpcs() || config.showItems()
-			? STRIP_HEIGHT : LABEL_BAND;
+			? LABEL_BAND + (int) Math.round(MARKER_LANE * markerScale) : LABEL_BAND;
 		iconTopY = base + 1;
-		stripHeight = base + (anyIconGroupShown() ? ICON_LANE : 0);
+		stripHeight = base + (anyIconGroupShown() ? (int) Math.round(ICON_LANE * iconScale) : 0);
 		int height = stripHeight + CARET_GAP + CARET_LENGTH + 1;
+		// Too big for the room beside the minimap: shrink the whole strip.
+		double scale = uiSize * config.length().fit(viewWidth, uiSize, room());
+		Dimension size = new Dimension((int) Math.ceil(stripWidth * scale), (int) Math.ceil(height * scale));
 		if (getPosition() != OverlayPosition.DYNAMIC)
 		{
-			drawStrip(graphics, stripWidth);
-			return new Dimension(stripWidth, height);
+			drawScaled(graphics, stripWidth, scale);
+			return size;
 		}
 
 		// Centred: for a DYNAMIC overlay RuneLite translates the graphics to
@@ -202,16 +243,62 @@ class WayfarerOverlay extends Overlay
 		// what put an earlier self-positioned version far right of centre.
 		// So correct by the difference, then record the true origin so the
 		// next frame starts from it.
-		int x = client.getViewportXOffset() + client.getViewportWidth() / 2 - stripWidth / 2;
+		int x = client.getViewportXOffset() + client.getViewportWidth() / 2 - size.width / 2;
 		int y = client.getViewportYOffset() + CENTRED_TOP_MARGIN;
 		Rectangle bounds = getBounds();
 		int dx = x - bounds.x;
 		int dy = y - bounds.y;
 		graphics.translate(dx, dy);
-		drawStrip(graphics, stripWidth);
+		drawScaled(graphics, stripWidth, scale);
 		graphics.translate(-dx, -dy);
 		bounds.setLocation(x, y);
-		return new Dimension(stripWidth, height);
+		return size;
+	}
+
+	/**
+	 * On-screen width free for the centred strip: the game view, narrowed
+	 * so neither end reaches the minimap and orbs, which resizable mode
+	 * draws over the view's top-right corner at a fixed size.
+	 *
+	 * Only the centred strip is fitted, because only there does the plugin
+	 * choose the position. A strip the player snapped or dragged keeps its
+	 * size wherever it goes, like any overlay; fitting it to the minimap
+	 * made it grow and shrink as it was moved (seen in-game, 2026-11-28).
+	 */
+	private int room()
+	{
+		int viewWidth = client.getViewportWidth();
+		if (getPosition() != OverlayPosition.DYNAMIC)
+		{
+			return viewWidth;
+		}
+		int centreX = client.getViewportXOffset() + viewWidth / 2;
+		int room = viewWidth;
+		for (int id : MINIMAP_WIDGETS)
+		{
+			Widget widget = client.getWidget(id);
+			if (widget == null || widget.isHidden())
+			{
+				continue;
+			}
+			Rectangle box = widget.getBounds();
+			// Only a block that starts right of centre can be what the strip
+			// runs into; anything else is a container spanning the view.
+			if (box != null && box.width > 0 && box.x > centreX)
+			{
+				room = Math.min(room, 2 * (box.x - MINIMAP_GAP - centreX));
+			}
+		}
+		return Math.max(Math.min(MIN_ROOM, viewWidth), room);
+	}
+
+	/** Draws the strip at UI size, leaving the graphics transform as it found it. */
+	private void drawScaled(Graphics2D graphics, int stripWidth, double scale)
+	{
+		AffineTransform previous = graphics.getTransform();
+		graphics.scale(scale, scale);
+		drawStrip(graphics, stripWidth);
+		graphics.setTransform(previous);
 	}
 
 	/** Edge-faded alpha (0..1) for a strip feature at this bearing; 0 when off the strip. */
@@ -391,7 +478,7 @@ class WayfarerOverlay extends Overlay
 		// you zoom -- zooming out used to make existing markers grow.
 		Frame frame = new Frame(heading, me, (int) Math.round(rangeTiles * LOCAL_TILE_SIZE),
 			config.nearbyRange() * LOCAL_TILE_SIZE, centerX, halfWidth,
-			MARKER_RAIL_Y, config.distanceAsHeight() ? MARKER_FAR_Y : MARKER_RAIL_Y,
+			markerRailY, config.distanceAsHeight() ? markerFarY : markerRailY,
 			bySize ? MARKER_NEAR_SIZE : MARKER_DOT_SIZE, bySize ? MARKER_FAR_SIZE : MARKER_DOT_SIZE);
 
 		long now = System.nanoTime();
@@ -400,7 +487,7 @@ class WayfarerOverlay extends Overlay
 		frameNumber++;
 		occupied.clear();
 		occupiedIcons.clear();
-		sizeScale = config.shrinkWhenZoomedOut() ? SHRINK_ZOOMED_OUT + (1.0 - SHRINK_ZOOMED_OUT) * zoomIn() : 1.0;
+		sizeScale = markerScale * (config.shrinkWhenZoomedOut() ? SHRINK_ZOOMED_OUT + (1.0 - SHRINK_ZOOMED_OUT) * zoomIn() : 1.0);
 		clockSeconds += frameSeconds;
 
 		// Actors live in the main world view or aboard a boat (Sailing), each
@@ -645,11 +732,11 @@ class WayfarerOverlay extends Overlay
 		{
 			return;
 		}
-		int width = Math.max(1, sprite.getWidth() * ICON_SIZE / Math.max(1, sprite.getHeight()));
+		int width = Math.max(1, sprite.getWidth() * iconSize / Math.max(1, sprite.getHeight()));
 		Composite previous = graphics.getComposite();
 		graphics.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Math.min(1.0, alpha)));
 		graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-		graphics.drawImage(sprite, x - width / 2, iconTopY, width, ICON_SIZE, null);
+		graphics.drawImage(sprite, x - width / 2, iconTopY, width, iconSize, null);
 		graphics.setComposite(previous);
 	}
 

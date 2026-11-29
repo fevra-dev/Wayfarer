@@ -71,6 +71,20 @@ public interface WayfarerConfig extends Config
 		return 42;
 	}
 
+	@Range(min = 50, max = 200)
+	@Units(Units.PERCENT)
+	@ConfigItem(
+		keyName = "uiSize",
+		name = "UI size",
+		description = "Scale the whole strip: letters, markers, icons and length together. Larger suits big or high-resolution screens. Length grows with it up to 125%; beyond that only letters, markers and icons grow. Where the minimap leaves too little room, the whole strip shrinks to fit",
+		position = 4,
+		section = stripSection
+	)
+	default int uiSize()
+	{
+		return 100;
+	}
+
 	@ConfigSection(
 		name = "Markers",
 		description = "Dots on the strip showing which way nearby players, NPCs and ground items are. Only what the minimap already shows is marked",
@@ -239,6 +253,20 @@ public interface WayfarerConfig extends Config
 		return false;
 	}
 
+	@Range(min = 50, max = 200)
+	@Units(Units.PERCENT)
+	@ConfigItem(
+		keyName = "markerSize",
+		name = "Marker size",
+		description = "Size of the dots, on top of UI size. The strip grows taller to fit larger dots",
+		position = 14,
+		section = markersSection
+	)
+	default int markerSize()
+	{
+		return 100;
+	}
+
 	@ConfigSection(
 		name = "Map icons",
 		description = "Minimap icons shown on the strip in their direction: the same icons your minimap draws",
@@ -376,5 +404,19 @@ public interface WayfarerConfig extends Config
 	default boolean showServices()
 	{
 		return false;
+	}
+
+	@Range(min = 50, max = 200)
+	@Units(Units.PERCENT)
+	@ConfigItem(
+		keyName = "iconSize",
+		name = "Icon size",
+		description = "Size of the map icons, on top of UI size. The strip grows taller to fit larger icons",
+		position = 11,
+		section = mapIconsSection
+	)
+	default int iconSize()
+	{
+		return 100;
 	}
 }

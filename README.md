@@ -47,6 +47,7 @@ Only things that already appear on your minimap are marked.
 | Length | Scimitar | *Dagger*, *Scimitar*, *Longsword* or *Godsword*, shortest to longest |
 | Centre on game view | On | Pins the strip to the true top centre. RuneLite's own top-centre spot sits a little left of centre, because it centres on the area beside the minimap |
 | Background opacity | 42% | How solid the strip is. Over very bright fog or pale stone the letters are easier to read at 54% or above |
+| UI size | 100% | Scales the whole strip, 50% to 200%. Length grows with it up to 125%; beyond that only letters, markers and icons grow. Where the minimap leaves too little room, the whole strip shrinks to fit, keeping its proportions |
 
 ![The three shapes: Pill, Square and Pointed](docs/shapes.png)
 
@@ -70,6 +71,7 @@ Only things that already appear on your minimap are marked.
 | Distance as size | Off | Distant dots draw smaller |
 | Range follows zoom | Off | Zooming in narrows the range to the nearest third or so (never under 4 tiles), the way the minimap shows less as it zooms in |
 | Shrink when zoomed out | Off | Like looking down from higher up: the further out you zoom, the smaller every dot |
+| Marker size | 100% | Size of the dots, 50% to 200%, on top of UI size. The strip grows taller to fit larger dots |
 
 ### Map icons
 
@@ -79,7 +81,7 @@ Only things that already appear on your minimap are marked.
 | Altars | Slayer masters, Quests, Dungeons |
 | Shops | Services (tutors, estate agent, makeovers) |
 
-Icons always reach your full Range, whatever your zoom.
+Icons always reach your full Range, whatever your zoom. **Icon size** (50% to 200%, on top of UI size) sets how big they draw; the strip grows taller to fit larger icons.
 
 The **Reset** button at the bottom of the settings panel puts everything back to the defaults. To move
 the strip, turn off **Centre on game view**, then hold Alt (Option on a Mac) and drag, the way RuneLite
