@@ -33,6 +33,14 @@ alone. No worktrees.
   That message is normal until a character is picked. The panel is the white **X** icon, third from the
   top of the sidebar, tooltip "Jagex Accounts" (`JagexAuthPlugin`, a developer-only plugin in client
   1.13.8). The log shows it running at 22:18:45 `[measured]`.
+  - **The Jagex Launcher cannot run on this Mac.** The Mac is Intel (`uname -m` gives `x86_64`) and the
+    installer's binary is `arm64` only (`file` on `Jagex Launcher Installer.app/Contents/MacOS/*`),
+    so updating macOS won't help (13.7.8, and the installer's minimum is 12) `[measured]`. Use the
+    dev client's panel instead.
+  - **Jagex reported downtime on 2026-11-28.** The operator found a support article titled "28 NOV
+    Downtime" (support.runescape.com article 53510390987409), but it returned 403 to an automated
+    fetch, so what was affected is unknown `[unread]`. If login still fails after it is resolved, try
+    "Add Jagex Account" and then "Use Legacy Account" in the panel, and note what each one does.
 
 **Next:** run `./gradlew run`, log in through the Jagex account panel, and have the operator check:
 1. The smallest resizable window, centred, with all four presets at 50%, 100% and 200%. They should be
