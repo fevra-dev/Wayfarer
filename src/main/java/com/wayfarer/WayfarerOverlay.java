@@ -213,7 +213,8 @@ class WayfarerOverlay extends Overlay
 		// above) and scaled as a whole when drawn, so letters, markers, icons
 		// and length all grow together and the layout never has to change.
 		double uiSize = config.uiSize() / 100.0;
-		int viewWidth = client.getViewportWidth();
+		int room = room();
+		int viewWidth = StripLength.viewFor(client.getViewportWidth(), room);
 		int stripWidth = config.length().width(viewWidth, uiSize);
 		// Each lane exists only while something uses it: markers off drops the
 		// marker lane, icons off drops the icon lane, both off leaves the labels.
@@ -228,7 +229,7 @@ class WayfarerOverlay extends Overlay
 		stripHeight = base + (anyIconGroupShown() ? (int) Math.round(ICON_LANE * iconScale) : 0);
 		int height = stripHeight + CARET_GAP + CARET_LENGTH + 1;
 		// Too big for the room beside the minimap: shrink the whole strip.
-		double scale = uiSize * config.length().fit(viewWidth, uiSize, room());
+		double scale = uiSize * config.length().fit(viewWidth, uiSize, room);
 		Dimension size = new Dimension((int) Math.ceil(stripWidth * scale), (int) Math.ceil(height * scale));
 		if (getPosition() != OverlayPosition.DYNAMIC)
 		{

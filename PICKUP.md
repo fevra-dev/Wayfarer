@@ -2,30 +2,48 @@
 
 ## START HERE
 
-**State (2026-11-28):** `main` at `667c354`, clean apart from untracked `bin/` and `.serena/`, which
-predate this work and were deliberately left alone. No open branches or worktrees.
+**State (2026-11-28):** branch `smaller-min-lengths`, one commit ahead of `main` (`e445cfa`), not
+pushed and no PR yet. Untracked `bin/` and `.serena/` predate this work and were deliberately left
+alone. No worktrees.
 
-**Last done:** PR #11, merged. It added three settings: **UI size** (Strip section), **Marker size**
-(Markers) and **Icon size** (Map icons), each 50–200% and defaulting to 100%. At 100% the layout
-is unchanged, pixel for pixel. CI `build` passed, there are 28 unit tests, and the operator
-checked everything in-game.
+**In progress: smaller minimum lengths. Built and unit-tested. Not yet checked in-game.**
+- **What changed:** `StripLength.viewFor(view, room)` sizes every preset against
+  `min(view, room / 0.55)`, which is the width at which Godsword's share exactly fills the room
+  beside the minimap. The minimums dropped to Dagger 120, Scimitar 150, Longsword 190 and
+  Godsword 240, so the shares set the length in that view. `WayfarerOverlay.render` now calls
+  `room()` once per frame and passes it to both `viewFor` and `fit`.
+- **Why the handover's first plan was not enough:** lowering the minimums alone would not have
+  separated Longsword from Godsword, because Longsword's share (0.40 x 640 = 256px) was already
+  setting its length. It would have stayed 256 vs 268, and three presets would have merged from 125%
+  up `[measured: model script, then unit test]`. The operator chose the room cap.
+- **Expected on screen** `[modelled, not seen in-game]`: in the smallest window at 100%,
+  121 / 155 / 194 / 267px (was 200 / 220 / 256 / 268). Full windows are unchanged. In fixed mode
+  (512px view) the lengths change from 200/220/240/320 to 128/163/204/281.
+- **Tests:** 29 pass. The new `allFourStayDistinctInTheSmallestWindow` requires each preset to be
+  at least 8% longer than the one before it, at view 640 / room 268 and UI size 50-200%. It failed
+  before the fix ("Godsword 268.0 vs Longsword 256.0 at 1.0x"). It also fails if Longsword's old
+  240 minimum is restored, so both halves of the change are needed.
+- **Blocked on login.** The dev client got `401 Unauthorized` because the saved Jagex session had
+  expired. `~/.runelite/credentials.properties` **was deleted** and has to be written again: run
+  `/Applications/RuneLite.app/Contents/MacOS/RuneLite --configure`, put `--insecure-write-credentials`
+  in Client arguments and save, then press Play in the Jagex Launcher with RuneLite selected. This
+  follows the RuneLite wiki from memory; that page could not be fetched this session. On
+  2026-11-28 the Jagex Launcher would not log in.
 
-**Next task: give the length presets smaller minimum lengths** (the follow-up named in PR #11).
-- **Problem:** in the smallest resizable window, Longsword and Godsword end up nearly the same
-  length, about 256px vs 268px `[estimated from screenshots, not measured in code]`. Longsword's own
-  width is just under the space left of the minimap, and Godsword is cut down to that space.
-- **Read first:** `src/main/java/com/wayfarer/StripLength.java`. Presets are
-  `(share of view, min px, max px)`: Dagger .25/200/300, Scimitar .32/220/400, Longsword .40/240/480,
-  Godsword .55/320/720. In a ~640px view the minimums win, so the four bunch together.
-- **Approach:** lower the minimums so the shares decide the length in small views. Add a test that
-  all four stay distinct in the smallest window, using a view of 640 and a room of 268.
-  `lengthsStayDistinctAtEveryUiSize` in `StripLengthTest` currently checks only a large room.
-- **Model:** Opus 5.5 medium. The change is a small, judgement-heavy constant change.
-- **Done when:** the operator confirms in-game, in the smallest and a full window, that all four
-  lengths look distinct and nothing reaches the minimap.
+**Next:** write the credentials file, run `./gradlew run`, and have the operator check:
+1. The smallest resizable window, centred, with all four presets at 50%, 100% and 200%. They should be
+   four distinct lengths, none touching the minimap or orbs, and only Godsword should stop growing past 100%.
+2. A full window at 100%: it should look the same as before.
+3. Fixed mode: the presets are now shorter. Check that Dagger's letters still fit at 128px.
+4. A strip snapped or dragged in a small window should keep its size while it moves.
+
+Then push, open a PR, and merge once CI passes. **Model:** Opus 5.5 medium.
 
 ## How the sizing works (so it isn't re-derived)
 
+- `StripLength.viewFor(view, room)` is the view a preset is sized against: the game view, narrowed
+  to `room / 0.55` when Godsword's share would not fit beside the minimap. The overlay passes its
+  result to both calls below.
 - `StripLength.width(view, uiSize)` is the drawn width before scaling. It grows the preset with UI
   size up to `MAX_GROWTH` (1.25), after which only letters, markers and icons grow.
 - `StripLength.fit(view, uiSize, room)` is a factor of at most 1 that **shrinks the whole strip**,

@@ -9,16 +9,43 @@ public class StripLengthTest
 	@Test
 	public void longswordKeepsTheOriginalWidthRule()
 	{
-		// 40% of the view, clamped to 240..480 -- what the strip always was.
+		// 40% of the view, clamped to 190..480. The floor was 240 until the
+		// smallest window needed Longsword shorter than that (2026-11-28).
 		assertEquals(400, StripLength.LONGSWORD.width(1000));
-		assertEquals(240, StripLength.LONGSWORD.width(300));
+		assertEquals(190, StripLength.LONGSWORD.width(300));
 		assertEquals(480, StripLength.LONGSWORD.width(3000));
 	}
 
-	/** On-screen length: the drawn width times UI size, times the fit to the room. */
+	/**
+	 * On-screen length, sized as the overlay sizes it: against the view the
+	 * room allows, then the drawn width times UI size, times the fit.
+	 */
 	private static double shown(StripLength length, int view, double scale, int room)
 	{
-		return length.width(view, scale) * scale * length.fit(view, scale, room);
+		int sized = StripLength.viewFor(view, room);
+		return length.width(sized, scale) * scale * length.fit(sized, scale, room);
+	}
+
+	@Test
+	public void allFourStayDistinctInTheSmallestWindow()
+	{
+		// In the smallest resizable window Longsword and Godsword drew at
+		// 256 and 268px, Longsword's share alone nearly filling the 268px
+		// beside the minimap (seen in-game, 2026-11-28). Sizing every length
+		// against the room keeps each a clear step longer than the last.
+		int view = 640;
+		int room = 268;
+		for (double scale : new double[]{0.5, 0.8, 1.0, 1.25, 1.5, 2.0})
+		{
+			StripLength[] all = StripLength.values();
+			for (int i = 1; i < all.length; i++)
+			{
+				double longer = shown(all[i], view, scale, room);
+				double shorter = shown(all[i - 1], view, scale, room);
+				assertTrue(all[i] + " " + longer + " vs " + all[i - 1] + " " + shorter + " at " + scale + "x",
+					longer >= shorter * 1.08);
+			}
+		}
 	}
 
 	@Test
