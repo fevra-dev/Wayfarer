@@ -6,29 +6,24 @@
 commits: spec and plan, `CompassTheme`, the Theme setting, and the outline fix. **Not pushed.** 34 tests
 pass. Untracked `bin/` and `.serena/` predate this work; `.superpowers/` is in `.git/info/exclude`.
 
-**In progress: the Stone theme. Built, unit-tested and reviewed. Not yet checked in-game.**
-- Plan: `docs/superpowers/plans/2026-11-30-stone-theme.md`. Spec:
-  `docs/superpowers/specs/2026-11-30-stone-theme-design.md`.
-- A fresh reviewer found one Important issue, now fixed (`3d68b50`): the stroked outline spilled past
-  the strip. The outline is now a ring cut from the fill (`StripShape.outline`).
-- **Correction:** Background opacity defaults to **42%**, not 54%. 54% is the level the setting's
-  description recommends. The contrast test checks 54%. At 42%, both themes are about 3.2:1 over
-  light stone (not a regression).
-- Deferred minors (fix in a later tidy-up):
-  - The contrast test blends at 0.54, but the overlay draws at 137/255.
-  - The `CompassTheme` Javadoc overstates "the lightest brown".
-  - Stale comments: `WayfarerOverlay` (~line 388, "SNOW_WHITE labels, Default 54%") and the
-    `Palette` class doc ("one accent: AMBER").
-
-**Next:** the operator's in-game check (`./gradlew run`):
-1. Classic is unchanged, with no outline.
-2. Stone in Pill, Square and Pointed: the outline is unbroken, with no halo at 50% and 200% UI size.
-3. Stone's yellow letters are readable over fog, sand and pale stone, and in a dark cave.
-4. Marker colours are unchanged when switching theme.
-5. The yellow and orange match the game's chat yellow and title orange.
-
-Then: push (the operator runs it; the hook blocks the agent), open a PR, merge, and start **Parchment**
-(brainstorm its opacity floor; the wiki light palette is in the Stone spec's Sources).
+**In progress: themes (Wayfarer / Gielinor / Stone / Scroll). Built, 36 tests pass, not yet seen in-game.**
+- The design is revision 2, at the end of `docs/superpowers/specs/2026-11-30-stone-theme-design.md`. The
+  operator picked it from local mockups (`concepts/theme-mockups.html`; `concepts/` is in
+  `.git/info/exclude`).
+- Choosing a theme sets Background opacity to the theme's default (Wayfarer 42, the others 100). This
+  is done in `WayfarerPlugin.onConfigChanged`, and switching theme resets it.
+- Scroll's letters are 3.19:1. That was the operator's choice; the test allows 3:1 for Scroll only.
+- Revision 2 was built inline after the reviewed revision 1, with no separate plan. **Next session:** run
+  one fresh `reviewer` pass over `main..themes-stone` before the PR, then the in-game check:
+  1. Wayfarer is identical to the old look.
+  2. Each theme moves the slider (Wayfarer to 42, the others to 100).
+  3. Gielinor, Stone and Scroll in Pill, Square and Pointed: borders and rollers are clean at 50% and
+     200% UI size.
+  4. Stone's dark ticks are visible.
+  5. Scroll's letters are readable enough.
+- Deferred minors from review 1: the `CompassTheme` Javadoc wording, and stale comments in
+  `WayfarerOverlay` (~line 400, "SNOW_WHITE labels, Default 54%") and in `Palette`'s class doc
+  ("one accent").
 
 **Follow-up (harness, not this repo):** `~/Apps/WORKFLOW/scripts/contrast-sweep.py` accepted
 `--from 40 --to 80` (meaning 4000-8000%) without refusing. It printed **negative** contrast ratios

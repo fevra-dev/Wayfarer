@@ -18,16 +18,17 @@ public enum StripShape
 	private final String label;
 
 	/**
-	 * The strip's 1px border, as an area: this shape's fill minus the same
-	 * shape inset by one pixel. Being cut from the exact fill geometry, it
-	 * can never reach outside the fill, whatever transform the overlay has
-	 * applied. A stroked path did, at the Pointed tips and at any UI size
-	 * other than 100% (review, 2026-11-30).
+	 * A 1px border ring as an area: the shape inset by {@code inset} pixels,
+	 * minus the shape inset by {@code inset + 1}. Ring 0 is the outer edge,
+	 * ring 1 the line just inside it. Ring 0 is cut from the exact fill
+	 * geometry, so no ring can reach outside the fill, whatever transform the
+	 * overlay has applied. A stroked path did, at the Pointed tips and at any
+	 * UI size other than 100% (review, 2026-11-30).
 	 */
-	Area outline(int width, int height)
+	Area ring(int width, int height, int inset)
 	{
-		Area ring = new Area(fillShape(width, height));
-		ring.subtract(new Area(insetShape(width, height)));
+		Area ring = new Area(inset == 0 ? fillShape(width, height) : insetShape(width, height, inset));
+		ring.subtract(new Area(insetShape(width, height, inset + 1)));
 		return ring;
 	}
 
@@ -46,29 +47,29 @@ public enum StripShape
 		}
 	}
 
-	/** The fill moved one pixel inward along every edge. */
-	private Shape insetShape(int width, int height)
+	/** The fill moved {@code d} pixels inward along every edge. */
+	private Shape insetShape(int width, int height, double d)
 	{
 		switch (this)
 		{
 			case PILL:
-				return new RoundRectangle2D.Double(1, 1, width - 2, height - 2, height - 2, height - 2);
+				return new RoundRectangle2D.Double(d, d, width - 2 * d, height - 2 * d, height - 2 * d, height - 2 * d);
 			case POINTED:
-				// The 45-degree edges move inward by 1px measured square to the
-				// edge, which is sqrt(2) along x at the tips.
+				// The 45-degree edges move inward by d measured square to the
+				// edge, which is d * sqrt(2) along x at the tips.
 				double tip = height / 2;
-				double r2 = Math.sqrt(2);
+				double x = d * Math.sqrt(2);
 				Path2D path = new Path2D.Double();
-				path.moveTo(r2, tip);
-				path.lineTo(tip + r2 - 1, 1);
-				path.lineTo(width - tip - r2 + 1, 1);
-				path.lineTo(width - r2, tip);
-				path.lineTo(width - tip - r2 + 1, height - 1);
-				path.lineTo(tip + r2 - 1, height - 1);
+				path.moveTo(x, tip);
+				path.lineTo(tip + x - d, d);
+				path.lineTo(width - tip - x + d, d);
+				path.lineTo(width - x, tip);
+				path.lineTo(width - tip - x + d, height - d);
+				path.lineTo(tip + x - d, height - d);
 				path.closePath();
 				return path;
 			default:
-				return new Rectangle2D.Double(1, 1, width - 2, height - 2);
+				return new Rectangle2D.Double(d, d, width - 2 * d, height - 2 * d);
 		}
 	}
 

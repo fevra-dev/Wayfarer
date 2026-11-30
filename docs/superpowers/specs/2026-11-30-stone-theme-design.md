@@ -66,3 +66,28 @@ So the strip has to stay near-black, and the stone character comes from the trim
 
 - The exact tick colour.
 - Whether the outline is drawn inset by half a pixel so it isn't clipped at the strip's edge.
+
+---
+
+## Revision 2 (2026-11-30): this supersedes the Design and Contrast sections above
+
+The see-through Stone looked grey in-game: a near-black strip at 42% lets the scenery show through.
+The operator compared mockups (`concepts/theme-mockups.html`, which is local and not committed) and
+chose these themes:
+
+| Theme | Surface | Letters | Outer / inner border | Caret | Default opacity | Other |
+|---|---|---|---|---|---|---|
+| **Wayfarer** (default; renamed from Classic, which clashed with RuneScape Classic) | `#0A0907` | `#F5F2ED` | none | `#E8A020` | 42 | today's look, unchanged |
+| **Gielinor** (interface brown) | `#3E3529` | `#FFFF00` | `#18140C` / `#5A4A3A` | `#FF981F` | 100 | |
+| **Stone** (button stone) | `#565151` | `#FFFF00` | `#1C1A15` / `#776754` | `#FF981F` | 100 | |
+| **Scroll** (quest scroll) | `#C8B068` | `#705810` | `#786838` / none | `#B8302A` | 100 | no letter shadow; wooden rollers `#B0A058`/`#786838` |
+
+- **Opacity:** choosing a theme sets Background opacity to that theme's default. The player can
+  adjust it from there; switching theme resets it. The operator preferred this to one opacity
+  setting per theme.
+- **Scroll uses the game's own lettering, at 3.19:1.** The operator chose it over `#3C2A06` (6.47:1)
+  after comparing both side by side. The readability test requires 3:1 for Scroll and 4.5:1 for
+  every other theme. Wayfarer is checked at 54%, the level its setting recommends, and the others
+  at their solid default.
+- **Borders** are rings cut from the fill geometry (`StripShape.ring`), so they can't spill.
+- **Shape stays the player's choice.** The rollers and borders follow Pill, Square or Pointed.

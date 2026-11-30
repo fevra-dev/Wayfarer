@@ -6,10 +6,13 @@ import java.awt.Composite;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.LinearGradientPaint;
+import java.awt.Paint;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -334,6 +337,28 @@ class WayfarerOverlay extends Overlay
 		}
 	}
 
+	/**
+	 * Wooden scroll rollers over both ends: a dark rounded bar with a lighter,
+	 * horizontally shaded core, so it reads as a cylinder. Kept inside the
+	 * strip's own bounds so the overlay never clips it.
+	 */
+	private static void drawRollers(Graphics2D graphics, CompassTheme theme, int width, int height, int alpha)
+	{
+		int rw = Math.max(5, Math.round(height * 0.27f));
+		Color dark = Palette.withAlpha(theme.rollerDark(), alpha);
+		Color light = Palette.withAlpha(theme.rollerLight(), alpha);
+		Paint previous = graphics.getPaint();
+		for (int x : new int[]{0, width - rw})
+		{
+			graphics.setColor(dark);
+			graphics.fill(new RoundRectangle2D.Double(x, 0, rw, height, rw, rw));
+			graphics.setPaint(new LinearGradientPaint(x + 1f, 0f, x + rw - 1f, 0f,
+				new float[]{0f, 0.45f, 1f}, new Color[]{dark, light, dark}));
+			graphics.fill(new RoundRectangle2D.Double(x + 1, 1, rw - 2, height - 2, rw - 2, rw - 2));
+			graphics.setPaint(previous);
+		}
+	}
+
 	private void drawStrip(Graphics2D graphics, int stripWidth)
 	{
 		int halfWidth = stripWidth / 2;
@@ -353,7 +378,12 @@ class WayfarerOverlay extends Overlay
 		if (theme.outline() != null)
 		{
 			graphics.setColor(Palette.withAlpha(theme.outline(), surfaceAlpha));
-			graphics.fill(config.shape().outline(stripWidth, stripHeight));
+			graphics.fill(config.shape().ring(stripWidth, stripHeight, 0));
+		}
+		if (theme.innerOutline() != null)
+		{
+			graphics.setColor(Palette.withAlpha(theme.innerOutline(), surfaceAlpha));
+			graphics.fill(config.shape().ring(stripWidth, stripHeight, 1));
 		}
 
 		double heading = CompassMath.bearingDegrees(client.getCameraYaw());
@@ -402,10 +432,18 @@ class WayfarerOverlay extends Overlay
 			int strength = 255;
 			int x = stripX(bearing, heading, centerX, halfWidth) - fm.stringWidth(label) / 2;
 			int y = LABEL_BAND_MID + fm.getAscent() / 2 - 1;
-			graphics.setColor(Palette.withAlpha(Palette.WARM_BLACK, (int) (strength * alpha)));
-			graphics.drawString(label, x + 1, y + 1);
+			if (theme.letterShadow())
+			{
+				graphics.setColor(Palette.withAlpha(Palette.WARM_BLACK, (int) (strength * alpha)));
+				graphics.drawString(label, x + 1, y + 1);
+			}
 			graphics.setColor(Palette.withAlpha(theme.letters(), (int) (strength * alpha)));
 			graphics.drawString(label, x, y);
+		}
+
+		if (theme.rollers())
+		{
+			drawRollers(graphics, theme, stripWidth, stripHeight, surfaceAlpha);
 		}
 
 		// Fixed center caret just below the strip, pointing up at the

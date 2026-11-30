@@ -39,7 +39,7 @@ public class StripShapeTest
 		{
 			for (int height : new int[]{18, 30, 33})
 			{
-				Area spill = new Area(shape.outline(200, height));
+				Area spill = new Area(shape.ring(200, height, 0));
 				spill.subtract(new Area(fill(shape, 200, height)));
 				assertTrue(shape + " h=" + height + " spills " + spill.getBounds2D(), spill.isEmpty());
 			}
@@ -51,9 +51,26 @@ public class StripShapeTest
 	{
 		for (StripShape shape : StripShape.values())
 		{
-			Area ring = new Area(shape.outline(200, 30));
+			Area ring = new Area(shape.ring(200, 30, 0));
 			assertTrue(shape + " has no top edge", ring.contains(100, 0.5));
 			assertFalse(shape + " is filled in", ring.contains(100, 15));
+		}
+	}
+
+	@Test
+	public void innerRingSitsInsideTheOuterWithoutOverlap()
+	{
+		for (StripShape shape : StripShape.values())
+		{
+			Area outer = shape.ring(200, 30, 0);
+			Area inner = shape.ring(200, 30, 1);
+			assertTrue(shape + " inner ring is empty", inner.contains(100, 1.5));
+			Area overlap = new Area(inner);
+			overlap.intersect(outer);
+			assertTrue(shape + " rings overlap " + overlap.getBounds2D(), overlap.getBounds2D().getWidth() * overlap.getBounds2D().getHeight() < 1e-6);
+			Area spill = new Area(inner);
+			spill.subtract(new Area(fill(shape, 200, 30)));
+			assertTrue(shape + " inner ring spills", spill.isEmpty());
 		}
 	}
 }

@@ -88,13 +88,13 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "theme",
 		name = "Theme",
-		description = "Colours of the strip. Classic is the original; Stone follows the OSRS interface. Marker colours stay as you set them",
+		description = "Wayfarer is the original, minimal look. Gielinor, Stone and Scroll follow the OSRS interface and are solid by default. Choosing a theme sets Background opacity to suit it; adjust it from there. Marker colours stay as you set them",
 		position = 5,
 		section = stripSection
 	)
 	default CompassTheme theme()
 	{
-		return CompassTheme.CLASSIC;
+		return CompassTheme.WAYFARER;
 	}
 
 	@ConfigSection(
