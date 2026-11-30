@@ -2,26 +2,33 @@
 
 ## START HERE
 
-**State (2026-11-30):** branch `smaller-min-lengths`, PR to be opened once the operator pushes
-(the `block-dangerous-git` hook stops the agent from pushing). Untracked `bin/` and `.serena/` predate
-this work and were left alone on purpose. No worktrees.
+**State (2026-11-30, later):** branch `themes-stone` off `main` (`c09f0e7`, which merged PR #13). Four
+commits: spec and plan, `CompassTheme`, the Theme setting, and the outline fix. **Not pushed.** 34 tests
+pass. Untracked `bin/` and `.serena/` predate this work; `.superpowers/` is in `.git/info/exclude`.
 
-**Done: smaller minimum lengths, checked in-game 2026-11-30.** The operator sent screenshots of all
-four presets at 50/100/150/200% in the smallest window and a full window, and approved them. One
-thing was noticed and accepted under decision 2 below: from about 150% in the smallest window,
-Longsword and Godsword both reach the minimap and are the **same length**. Godsword is then scaled
-down more, so its letters look smaller ("Longsword wider, Godsword longer"). Don't reopen this
-without cause. The only real fix would be for Godsword to show more degrees at the same length.
+**In progress: the Stone theme. Built, unit-tested and reviewed. Not yet checked in-game.**
+- Plan: `docs/superpowers/plans/2026-11-30-stone-theme.md`. Spec:
+  `docs/superpowers/specs/2026-11-30-stone-theme-design.md`.
+- A fresh reviewer found one Important issue, now fixed (`3d68b50`): the stroked outline spilled past
+  the strip. The outline is now a ring cut from the fill (`StripShape.outline`).
+- **Correction:** Background opacity defaults to **42%**, not 54%. 54% is the level the setting's
+  description recommends. The contrast test checks 54%. At 42%, both themes are about 3.2:1 over
+  light stone (not a regression).
+- Deferred minors (fix in a later tidy-up):
+  - The contrast test blends at 0.54, but the overlay draws at 137/255.
+  - The `CompassTheme` Javadoc overstates "the lightest brown".
+  - Stale comments: `WayfarerOverlay` (~line 388, "SNOW_WHITE labels, Default 54%") and the
+    `Palette` class doc ("one accent: AMBER").
 
-**Next: the Stone theme.** Spec: `docs/superpowers/specs/2026-11-30-stone-theme-design.md`
-(approved). Steps:
-1. Once `smaller-min-lengths` has merged, branch `themes-stone` off `main`.
-2. Invoke `superpowers:writing-plans` on the spec, then implement test-first.
-3. Launch `./gradlew run` for the operator's in-game check.
+**Next:** the operator's in-game check (`./gradlew run`):
+1. Classic is unchanged, with no outline.
+2. Stone in Pill, Square and Pointed: the outline is unbroken, with no halo at 50% and 200% UI size.
+3. Stone's yellow letters are readable over fog, sand and pale stone, and in a dark cave.
+4. Marker colours are unchanged when switching theme.
+5. The yellow and orange match the game's chat yellow and title orange.
 
-Parchment is a separate pull request afterwards. It needs its own opacity floor, because a light
-strip with dark letters turns the contrast rules upside down. **Model:** Opus 5.5 medium for the
-plan; Sonnet 5.5 high can implement it.
+Then: push (the operator runs it; the hook blocks the agent), open a PR, merge, and start **Parchment**
+(brainstorm its opacity floor; the wiki light palette is in the Stone spec's Sources).
 
 **Follow-up (harness, not this repo):** `~/Apps/WORKFLOW/scripts/contrast-sweep.py` accepted
 `--from 40 --to 80` (meaning 4000-8000%) without refusing. It printed **negative** contrast ratios
