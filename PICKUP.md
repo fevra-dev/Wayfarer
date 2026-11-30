@@ -7,7 +7,7 @@ without the planned fresh `reviewer` pass on revision 2, so that review is still
 `c09f0e7..897874f`). Branch `theme-doc-tidy` (PR, comment-only) fixes the stale comments in
 `WayfarerOverlay` and `Palette`. 36 tests pass. Untracked `bin/` and `.serena/` predate this work.
 
-**Next:** (1) the owed reviewer pass over the themes merge, (2) the green friend-marker feature below.
+**Next:** (1) finish the friend marker (branch `friend-marker`, below), (2) the owed reviewer pass over the themes merge, (3) clan markers.
 
 **Done: themes (Wayfarer / Gielinor / Stone / Scroll). Merged; the notes below are history.**
 - The design is revision 2, at the end of `docs/superpowers/specs/2026-11-30-stone-theme-design.md`. The
@@ -31,10 +31,18 @@ without the planned fresh `reviewer` pass on revision 2, so that review is still
     the panel. Expected behaviour, not a bug.
   - Square + Scroll: the strip's square corners stick out past the rounded rollers. The operator
     accepted it as is.
-- **Queued feature (operator idea): a green marker for friends,** matching the minimap's green friend
-  dots. It needs its own toggle and colour (default green) and should take precedence over the
-  player marker. Check the RuneLite friend API (`Player.isFriend()` `[assumed]`). It only mirrors
-  what the minimap already shows, but re-read the AGENTS.md PvP rules before building it.
+- **In progress: friend marker, on branch `friend-marker` (decided with the operator 2026-11-30).**
+  `Player.isFriend()` exists in API 1.13.8 `[measured: javap]`.
+  1. A "Friends" checkbox (same control as Players), on by default, plus a "Friend colour" picker.
+     It works even with Players off, which gives a friends-only view.
+  2. The same Wilderness and PvP-world hiding as Players (`PvpAreas.hidesPlayers`).
+  3. A friend gets the friend colour instead of the player colour. Friends are drawn after players and
+     before monsters, so a threat is still never buried.
+  4. Default colour: the minimap's friend green. Sample it, don't guess, and check it on all four themes.
+  5. Make the colour-or-none choice a pure function, and write its test first.
+- **Queued after that: clan markers,** in the minimap's clan colour (the operator thinks blue
+  `[assumed]`; sample it). The API has `isClanMember()` and `isFriendsChatMember()`; the minimap
+  colours them differently `[assumed]`, so decide whether both get markers. Same PvP hiding.
 - Deferred minors from review 1: done on `theme-doc-tidy`. The `CompassTheme` Javadoc one no
   longer applied, because revision 2 rewrote that Javadoc.
 
