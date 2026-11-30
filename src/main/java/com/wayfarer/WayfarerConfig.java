@@ -85,6 +85,18 @@ public interface WayfarerConfig extends Config
 		return 100;
 	}
 
+	@ConfigItem(
+		keyName = "theme",
+		name = "Theme",
+		description = "Colours of the strip. Classic is the original; Stone follows the OSRS interface. Marker colours stay as you set them",
+		position = 5,
+		section = stripSection
+	)
+	default CompassTheme theme()
+	{
+		return CompassTheme.CLASSIC;
+	}
+
 	@ConfigSection(
 		name = "Markers",
 		description = "Dots on the strip showing which way nearby players, NPCs and ground items are. Only what the minimap already shows is marked",

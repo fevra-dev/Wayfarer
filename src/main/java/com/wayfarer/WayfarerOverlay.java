@@ -1,6 +1,7 @@
 package com.wayfarer;
 
 import java.awt.AlphaComposite;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Dimension;
@@ -9,7 +10,12 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.Shape;
+import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
+import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -87,7 +93,8 @@ class WayfarerOverlay extends Overlay
 	/** ...but never narrower than this; at 1-3 tiles the strip empties out. */
 	private static final double ZOOM_RANGE_FLOOR_TILES = 4.0;
 
-	private static final Color CARET = Palette.withAlpha(Palette.AMBER, 230);
+	/** Caret alpha for every theme: the caret is a hairline, drawn just short of opaque. */
+	private static final int CARET_ALPHA = 230;
 	private static final String[] DIRECTION_LABELS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
 
 	private static final int LOCAL_TILE_SIZE = 128;
@@ -333,6 +340,43 @@ class WayfarerOverlay extends Overlay
 		}
 	}
 
+	/**
+	 * A 1px border tracing the same shape as fillStripShape. The path is
+	 * inset half a pixel so the stroke lands inside the fill instead of half
+	 * of it being clipped at the ends and tips.
+	 */
+	private static void outlineStripShape(Graphics2D graphics, StripShape shape, int width, int height)
+	{
+		double in = 0.5;
+		double w = width - 1;
+		double h = height - 1;
+		Shape outline;
+		switch (shape)
+		{
+			case PILL:
+				outline = new RoundRectangle2D.Double(in, in, w, h, h, h);
+				break;
+			case POINTED:
+				double tip = height / 2.0;
+				Path2D path = new Path2D.Double();
+				path.moveTo(in, tip);
+				path.lineTo(tip, in);
+				path.lineTo(width - tip, in);
+				path.lineTo(width - in, tip);
+				path.lineTo(width - tip, height - in);
+				path.lineTo(tip, height - in);
+				path.closePath();
+				outline = path;
+				break;
+			default:
+				outline = new Rectangle2D.Double(in, in, w, h);
+		}
+		Stroke previous = graphics.getStroke();
+		graphics.setStroke(new BasicStroke(1f));
+		graphics.draw(outline);
+		graphics.setStroke(previous);
+	}
+
 	private void drawStrip(Graphics2D graphics, int stripWidth)
 	{
 		int halfWidth = stripWidth / 2;
@@ -345,8 +389,15 @@ class WayfarerOverlay extends Overlay
 		// clear 4.5:1 over bright stone, sand, fog and dark ground alike
 		// (contrast-sweep, 2026-09-26: 4.52:1 worst case at 54%, 4.24 at 52%; 31% fell
 		// to ~1.6:1). Lower is the player's call, and the setting says so.
-		graphics.setColor(Palette.withAlpha(Palette.WARM_BLACK, config.backgroundOpacity() * 255 / 100));
+		CompassTheme theme = config.theme();
+		int surfaceAlpha = config.backgroundOpacity() * 255 / 100;
+		graphics.setColor(Palette.withAlpha(theme.surface(), surfaceAlpha));
 		fillStripShape(graphics, config.shape(), stripWidth, stripHeight);
+		if (theme.outline() != null)
+		{
+			graphics.setColor(Palette.withAlpha(theme.outline(), surfaceAlpha));
+			outlineStripShape(graphics, config.shape(), stripWidth, stripHeight);
+		}
 
 		double heading = CompassMath.bearingDegrees(client.getCameraYaw());
 
@@ -371,7 +422,7 @@ class WayfarerOverlay extends Overlay
 				continue;
 			}
 			int x = stripX(bearing, heading, centerX, halfWidth);
-			graphics.setColor(Palette.withAlpha(Palette.PAPER, (int) (80 * alpha)));
+			graphics.setColor(Palette.withAlpha(theme.ticks(), (int) (80 * alpha)));
 			graphics.drawLine(x, LABEL_BAND_MID - 3, x, LABEL_BAND_MID + 3);
 		}
 
@@ -396,14 +447,14 @@ class WayfarerOverlay extends Overlay
 			int y = LABEL_BAND_MID + fm.getAscent() / 2 - 1;
 			graphics.setColor(Palette.withAlpha(Palette.WARM_BLACK, (int) (strength * alpha)));
 			graphics.drawString(label, x + 1, y + 1);
-			graphics.setColor(Palette.withAlpha(Palette.SNOW_WHITE, (int) (strength * alpha)));
+			graphics.setColor(Palette.withAlpha(theme.letters(), (int) (strength * alpha)));
 			graphics.drawString(label, x, y);
 		}
 
 		// Fixed center caret just below the strip, pointing up at the
-		// current heading. Amber — the single accent, reserved for "where
-		// you are pointing" (see Palette).
-		graphics.setColor(CARET);
+		// current heading, in the theme's single accent, reserved for
+		// "where you are pointing" (see Palette).
+		graphics.setColor(Palette.withAlpha(theme.caret(), CARET_ALPHA));
 		graphics.drawLine(centerX, stripHeight + CARET_GAP, centerX, stripHeight + CARET_GAP + CARET_LENGTH);
 	}
 
