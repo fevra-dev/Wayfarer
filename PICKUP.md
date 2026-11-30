@@ -21,6 +21,17 @@ pass. Untracked `bin/` and `.serena/` predate this work; `.superpowers/` is in `
      200% UI size.
   4. Stone's dark ticks are visible.
   5. Scroll's letters are readable enough.
+- **Operator in-game check, 2026-11-30: all four themes "look amazing".** Findings:
+  - The opacity slider doesn't redraw until the settings panel is reopened. RuneLite 1.13.8's
+    `ConfigPanel` has no config-change listener (`[measured: javap]`), so a plugin can't refresh it
+    without reflection. The operator accepted this, and the Theme description now says to reopen
+    the panel. Expected behaviour, not a bug.
+  - Square + Scroll: the strip's square corners stick out past the rounded rollers. The operator
+    accepted it as is.
+- **Queued feature (operator idea): a green marker for friends,** matching the minimap's green friend
+  dots. It needs its own toggle and colour (default green) and should take precedence over the
+  player marker. Check the RuneLite friend API (`Player.isFriend()` `[assumed]`). It only mirrors
+  what the minimap already shows, but re-read the AGENTS.md PvP rules before building it.
 - Deferred minors from review 1: the `CompassTheme` Javadoc wording, and stale comments in
   `WayfarerOverlay` (~line 400, "SNOW_WHITE labels, Default 54%") and in `Palette`'s class doc
   ("one accent").
