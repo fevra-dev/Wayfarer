@@ -3,13 +3,16 @@ package com.wayfarer;
 import java.awt.Color;
 
 /**
- * The plugin's entire color vocabulary, in one place. Braun-derived warm
- * neutrals (Rams: color as function, one accent per view) chosen to sit
- * inside RuneScape's parchment-and-gold aesthetic rather than fight it.
+ * The Wayfarer theme's colours and the default marker colours. The OSRS
+ * themes (Gielinor, Stone, Scroll) carry their own colours in CompassTheme.
+ * Braun-derived warm neutrals (Rams: color as function, one accent per view)
+ * chosen to sit inside RuneScape's parchment-and-gold aesthetic rather than
+ * fight it.
  *
- * Rules this file enforces by construction:
+ * Rules for the Wayfarer theme:
  * - One accent: AMBER, and it means exactly one thing — "where you are
- *   pointing" (the compass caret). Nothing else may be amber.
+ *   pointing" (the compass caret). Nothing else may be amber. Each other
+ *   theme likewise has one caret colour of its own.
  * - Ticks are aged paper, never pure white: pure #FFFFFF reads as UI
  *   chrome laid over the scene; paper reads as part of the world. Labels
  *   use SNOW_WHITE (still not pure white), which keeps 4.5:1 over bright
