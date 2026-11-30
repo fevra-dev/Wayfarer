@@ -2,30 +2,55 @@
 
 ## START HERE
 
-**State (2026-11-28):** `main` at `667c354`, clean apart from untracked `bin/` and `.serena/`, which
-predate this work and were deliberately left alone. No open branches or worktrees.
+**State (2026-11-30):** branch `smaller-min-lengths`, PR to be opened once the operator pushes
+(the `block-dangerous-git` hook stops the agent from pushing). Untracked `bin/` and `.serena/` predate
+this work and were left alone on purpose. No worktrees.
 
-**Last done:** PR #11, merged. It added three settings: **UI size** (Strip section), **Marker size**
-(Markers) and **Icon size** (Map icons), each 50–200% and defaulting to 100%. At 100% the layout
-is unchanged, pixel for pixel. CI `build` passed, there are 28 unit tests, and the operator
-checked everything in-game.
+**Done: smaller minimum lengths, checked in-game 2026-11-30.** The operator sent screenshots of all
+four presets at 50/100/150/200% in the smallest window and a full window, and approved them. One
+thing was noticed and accepted under decision 2 below: from about 150% in the smallest window,
+Longsword and Godsword both reach the minimap and are the **same length**. Godsword is then scaled
+down more, so its letters look smaller ("Longsword wider, Godsword longer"). Don't reopen this
+without cause. The only real fix would be for Godsword to show more degrees at the same length.
 
-**Next task: give the length presets smaller minimum lengths** (the follow-up named in PR #11).
-- **Problem:** in the smallest resizable window, Longsword and Godsword end up nearly the same
-  length, about 256px vs 268px `[estimated from screenshots, not measured in code]`. Longsword's own
-  width is just under the space left of the minimap, and Godsword is cut down to that space.
-- **Read first:** `src/main/java/com/wayfarer/StripLength.java`. Presets are
-  `(share of view, min px, max px)`: Dagger .25/200/300, Scimitar .32/220/400, Longsword .40/240/480,
-  Godsword .55/320/720. In a ~640px view the minimums win, so the four bunch together.
-- **Approach:** lower the minimums so the shares decide the length in small views. Add a test that
-  all four stay distinct in the smallest window, using a view of 640 and a room of 268.
-  `lengthsStayDistinctAtEveryUiSize` in `StripLengthTest` currently checks only a large room.
-- **Model:** Opus 5.5 medium. The change is a small, judgement-heavy constant change.
-- **Done when:** the operator confirms in-game, in the smallest and a full window, that all four
-  lengths look distinct and nothing reaches the minimap.
+**Next: the Stone theme.** Spec: `docs/superpowers/specs/2026-11-30-stone-theme-design.md`
+(approved). Steps:
+1. Once `smaller-min-lengths` has merged, branch `themes-stone` off `main`.
+2. Invoke `superpowers:writing-plans` on the spec, then implement test-first.
+3. Launch `./gradlew run` for the operator's in-game check.
+
+Parchment is a separate pull request afterwards. It needs its own opacity floor, because a light
+strip with dark letters turns the contrast rules upside down. **Model:** Opus 5.5 medium for the
+plan; Sonnet 5.5 high can implement it.
+
+**Follow-up (harness, not this repo):** `~/Apps/WORKFLOW/scripts/contrast-sweep.py` accepted
+`--from 40 --to 80` (meaning 4000-8000%) without refusing. It printed **negative** contrast ratios
+and exited 1 ("none clear") instead of 2 ("could not check") `[measured 2026-11-30]`. It should
+refuse alpha outside 0..1 with exit 2.
+
+**Login (dev client):** use the Jagex Accounts panel (the white **X**, third icon from the top of
+the sidebar) → "Add Jagex Account" → pick a character → Play Now. Don't use
+`credentials.properties`. The Jagex Launcher can't run on this Intel Mac (the installer is arm64
+only), so use the panel. It worked on 2026-11-30.
+
+## Theme notes (measured 2026-11-30, so they aren't re-derived)
+
+- The 54% default opacity was measured against unrecorded scenery. Working backwards, the worst
+  case is light stone at about `#E8E4DC`: Classic's white gives 4.57:1 there. Use that sample for
+  every theme.
+- With OSRS yellow `#FFFF00` at 54%: the strip must be about as dark as `#0F0C08` (`#14120F`
+  already fails at 4.42). The game's real button stone, `#2B2825`, gives 3.74, so it can't be the
+  strip colour. OSRS orange `#FF981F` reaches about 1.6:1 as text, so it is used only for the caret line.
+- Colours sampled from the in-game chat buttons (from a scaled screenshot, so approximate): face
+  `#565151`, bevel `#776754`, dark edge `#2B2825`.
+- Each theme decides its surface, letters, ticks, outline and caret. Player-set marker colours
+  always win.
 
 ## How the sizing works (so it isn't re-derived)
 
+- `StripLength.viewFor(view, room)` is the view a preset is sized against: the game view, narrowed
+  to `room / 0.55` when Godsword's share would not fit beside the minimap. The overlay passes its
+  result to both calls below.
 - `StripLength.width(view, uiSize)` is the drawn width before scaling. It grows the preset with UI
   size up to `MAX_GROWTH` (1.25), after which only letters, markers and icons grow.
 - `StripLength.fit(view, uiSize, room)` is a factor of at most 1 that **shrinks the whole strip**,

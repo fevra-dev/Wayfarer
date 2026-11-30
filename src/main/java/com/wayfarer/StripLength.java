@@ -10,10 +10,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum StripLength
 {
-	DAGGER("Dagger", 0.25, 200, 300),
-	SCIMITAR("Scimitar", 0.32, 220, 400),
-	LONGSWORD("Longsword", 0.40, 240, 480),
-	GODSWORD("Godsword", 0.55, 320, 720);
+	// The minimums sit below each share of the smallest sized view (see
+	// viewFor) so the shares, not the floors, set the length there.
+	DAGGER("Dagger", 0.25, 120, 300),
+	SCIMITAR("Scimitar", 0.32, 150, 400),
+	LONGSWORD("Longsword", 0.40, 190, 480),
+	GODSWORD("Godsword", 0.55, 240, 720);
 
 	/**
 	 * UI size grows the strip's length up to this much and no further;
@@ -26,6 +28,18 @@ public enum StripLength
 	private final double viewportShare;
 	private final int minWidth;
 	private final int maxWidth;
+
+	/**
+	 * The view width to size a length against: the game view, or narrower
+	 * when {@code roomPx} beside the minimap could not hold Godsword's share
+	 * of it. Every length is then the same share of the room that Godsword
+	 * fills, so the four keep their proportions in a small window instead
+	 * of the longer ones all stopping at the minimap.
+	 */
+	static int viewFor(int viewportWidth, int roomPx)
+	{
+		return Math.min(viewportWidth, (int) (roomPx / GODSWORD.viewportShare));
+	}
 
 	int width(int viewportWidth)
 	{
