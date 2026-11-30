@@ -1,7 +1,6 @@
 package com.wayfarer;
 
 import java.awt.AlphaComposite;
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Dimension;
@@ -10,12 +9,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
-import java.awt.Shape;
-import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.Path2D;
-import java.awt.geom.Rectangle2D;
-import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -340,43 +334,6 @@ class WayfarerOverlay extends Overlay
 		}
 	}
 
-	/**
-	 * A 1px border tracing the same shape as fillStripShape. The path is
-	 * inset half a pixel so the stroke lands inside the fill instead of half
-	 * of it being clipped at the ends and tips.
-	 */
-	private static void outlineStripShape(Graphics2D graphics, StripShape shape, int width, int height)
-	{
-		double in = 0.5;
-		double w = width - 1;
-		double h = height - 1;
-		Shape outline;
-		switch (shape)
-		{
-			case PILL:
-				outline = new RoundRectangle2D.Double(in, in, w, h, h, h);
-				break;
-			case POINTED:
-				double tip = height / 2.0;
-				Path2D path = new Path2D.Double();
-				path.moveTo(in, tip);
-				path.lineTo(tip, in);
-				path.lineTo(width - tip, in);
-				path.lineTo(width - in, tip);
-				path.lineTo(width - tip, height - in);
-				path.lineTo(tip, height - in);
-				path.closePath();
-				outline = path;
-				break;
-			default:
-				outline = new Rectangle2D.Double(in, in, w, h);
-		}
-		Stroke previous = graphics.getStroke();
-		graphics.setStroke(new BasicStroke(1f));
-		graphics.draw(outline);
-		graphics.setStroke(previous);
-	}
-
 	private void drawStrip(Graphics2D graphics, int stripWidth)
 	{
 		int halfWidth = stripWidth / 2;
@@ -396,7 +353,7 @@ class WayfarerOverlay extends Overlay
 		if (theme.outline() != null)
 		{
 			graphics.setColor(Palette.withAlpha(theme.outline(), surfaceAlpha));
-			outlineStripShape(graphics, config.shape(), stripWidth, stripHeight);
+			graphics.fill(config.shape().outline(stripWidth, stripHeight));
 		}
 
 		double heading = CompassMath.bearingDegrees(client.getCameraYaw());
