@@ -5,6 +5,36 @@ explained in the glossary at the bottom.
 
 ---
 
+## 2026-11-30 — Themes (PR #14) and planning the friend marker
+
+**Bottom line:** two questions were settled by checking the source, not by memory or by more code.
+One saved a colour clash before any code existed; the other turned a "bug" into one sentence of help.
+
+### 1. A game fact you remember is not a game fact
+
+**Bottom line:** any colour that means something in the game has to come from the game.
+
+- **What happened:** the plan for clan markers said "blue, like the minimap". The OSRS wiki says blue
+  means *same team cape*; clan members are orange, and chat-channel members purple.
+- **Why it mattered:** orange is already this plugin's threat colour (attackable NPCs). Clan markers
+  in "the minimap's colour" would have looked exactly like monsters.
+- **What to do:** check the wiki, or a screenshot from the game, before choosing a colour that copies
+  the game. Even then, RuneLite gave no exact value (it keeps the game's own dot images), so sample a
+  real screenshot for the exact colour.
+
+### 2. Not every glitch on screen is yours to fix
+
+**Bottom line:** first find out whose code draws the thing that looks wrong.
+
+- **What happened:** choosing a theme changes the opacity setting, but the slider on screen didn't
+  move until the panel was reopened.
+- **Cause:** RuneLite's settings panel (1.13.8) never listens for settings changing, which we
+  confirmed by reading its compiled code with *javap*. Forcing it to redraw would need *reflection*,
+  which hub plugins are not allowed to use.
+- **Fix:** one sentence in the setting's description: reopen the panel to see the new value.
+
+---
+
 ## 2026-11-28 — Adding UI size (PR #11)
 
 **Bottom line:** it took six rounds to get the size setting right, and every bug was caught by the
@@ -113,3 +143,5 @@ sound.
 | Fit factor | A number of at most 1 that the whole strip is multiplied by so it fits the space available |
 | Dead zone | A range of a setting where moving it changes nothing on screen |
 | Rams | Dieter Rams, the designer whose principle "less, but better" guides this plugin's look |
+| javap | A tool that comes with Java and lists what a compiled class contains, so you can check what a library does without its source code |
+| Reflection | A Java feature that lets code reach into another class's private parts at run time. RuneLite forbids it in hub plugins |
