@@ -2,80 +2,49 @@
 
 ## START HERE
 
-**State (2026-11-28):** branch `smaller-min-lengths`, one commit ahead of `main` (`e445cfa`), not
-pushed and no PR yet. Untracked `bin/` and `.serena/` predate this work and were deliberately left
-alone. No worktrees.
+**State (2026-11-30):** branch `smaller-min-lengths`, PR to be opened once the operator pushes
+(the `block-dangerous-git` hook stops the agent from pushing). Untracked `bin/` and `.serena/` predate
+this work and were left alone on purpose. No worktrees.
 
-**In progress: smaller minimum lengths. Built and unit-tested. Not yet checked in-game.**
-- **What changed:** `StripLength.viewFor(view, room)` sizes every preset against
-  `min(view, room / 0.55)`, which is the width at which Godsword's share exactly fills the room
-  beside the minimap. The minimums dropped to Dagger 120, Scimitar 150, Longsword 190 and
-  Godsword 240, so the shares set the length in that view. `WayfarerOverlay.render` now calls
-  `room()` once per frame and passes it to both `viewFor` and `fit`.
-- **Why the handover's first plan was not enough:** lowering the minimums alone would not have
-  separated Longsword from Godsword, because Longsword's share (0.40 x 640 = 256px) was already
-  setting its length. It would have stayed 256 vs 268, and three presets would have merged from 125%
-  up `[measured: model script, then unit test]`. The operator chose the room cap.
-- **Expected on screen** `[modelled, not seen in-game]`: in the smallest window at 100%,
-  121 / 155 / 194 / 267px (was 200 / 220 / 256 / 268). Full windows are unchanged. In fixed mode
-  (512px view) the lengths change from 200/220/240/320 to 128/163/204/281.
-- **Tests:** 29 pass. The new `allFourStayDistinctInTheSmallestWindow` requires each preset to be
-  at least 8% longer than the one before it, at view 640 / room 268 and UI size 50-200%. It failed
-  before the fix ("Godsword 268.0 vs Longsword 256.0 at 1.0x"). It also fails if Longsword's old
-  240 minimum is restored, so both halves of the change are needed.
-- **Login: use the dev client's Jagex account panel, not a credentials file.** The RuneLite wiki
-  (`runelite.wiki.git`, `Using-Jagex-Accounts.md`, read 2026-11-28 `[documented]`) says: launch in
-  developer mode, click the Jagex auth button in the sidebar, choose "Add Jagex Account", log in in
-  the pop-up window, pick a character, then press "Play Now". Later launches only need the last two steps.
-  It calls `~/.runelite/credentials.properties` the legacy method and recommends deleting it. The
-  earlier `--insecure-write-credentials` steps here came from memory and were out of date. On
-  2026-11-28 the login screen just said "download launcher", and the 22:10 run never got past `LOGIN_SCREEN`.
-  That message is normal until a character is picked. The panel is the white **X** icon, third from the
-  top of the sidebar, tooltip "Jagex Accounts" (`JagexAuthPlugin`, a developer-only plugin in client
-  1.13.8). The log shows it running at 22:18:45 `[measured]`.
-  - **The Jagex Launcher cannot run on this Mac.** The Mac is Intel (`uname -m` gives `x86_64`) and the
-    installer's binary is `arm64` only (`file` on `Jagex Launcher Installer.app/Contents/MacOS/*`),
-    so updating macOS won't help (13.7.8, and the installer's minimum is 12) `[measured]`. Use the
-    dev client's panel instead.
-  - **Jagex reported downtime on 2026-11-28.** The operator found a support article titled "28 NOV
-    Downtime" (support.runescape.com article 53510390987409), but it returned 403 to an automated
-    fetch, so what was affected is unknown `[unread]`. If login still fails after it is resolved, try
-    "Add Jagex Account" and then "Use Legacy Account" in the panel, and note what each one does.
+**Done: smaller minimum lengths, checked in-game 2026-11-30.** The operator sent screenshots of all
+four presets at 50/100/150/200% in the smallest window and a full window, and approved them. One
+thing was noticed and accepted under decision 2 below: from about 150% in the smallest window,
+Longsword and Godsword both reach the minimap and are the **same length**. Godsword is then scaled
+down more, so its letters look smaller ("Longsword wider, Godsword longer"). Don't reopen this
+without cause. The only real fix would be for Godsword to show more degrees at the same length.
 
-**Next:** run `./gradlew run`, log in through the Jagex account panel, and have the operator check:
-1. The smallest resizable window, centred, with all four presets at 50%, 100% and 200%. They should be
-   four distinct lengths, none touching the minimap or orbs, and only Godsword should stop growing past 100%.
-2. A full window at 100%: it should look the same as before.
-3. Fixed mode: the presets are now shorter. Check that Dagger's letters still fit at 128px.
-4. A strip snapped or dragged in a small window should keep its size while it moves.
+**Next: the Stone theme.** Spec: `docs/superpowers/specs/2026-11-30-stone-theme-design.md`
+(approved). Steps:
+1. Once `smaller-min-lengths` has merged, branch `themes-stone` off `main`.
+2. Invoke `superpowers:writing-plans` on the spec, then implement test-first.
+3. Launch `./gradlew run` for the operator's in-game check.
 
-Then push, open a PR, and merge once CI passes. **Model:** Opus 5.5 medium.
+Parchment is a separate pull request afterwards. It needs its own opacity floor, because a light
+strip with dark letters turns the contrast rules upside down. **Model:** Opus 5.5 medium for the
+plan; Sonnet 5.5 high can implement it.
 
-## Queued after this: compass themes
+**Follow-up (harness, not this repo):** `~/Apps/WORKFLOW/scripts/contrast-sweep.py` accepted
+`--from 40 --to 80` (meaning 4000-8000%) without refusing. It printed **negative** contrast ratios
+and exited 1 ("none clear") instead of 2 ("could not check") `[measured 2026-11-30]`. It should
+refuse alpha outside 0..1 with exit 2.
 
-Operator request, 2026-11-28: themes for the compass, **starting with an Old School RuneScape style
-theme**. Not designed yet — start with `superpowers:brainstorming` (open design space), on its own
-branch off `main` once `smaller-min-lengths` has merged.
+**Login (dev client):** use the Jagex Accounts panel (the white **X**, third icon from the top of
+the sidebar) → "Add Jagex Account" → pick a character → Play Now. Don't use
+`credentials.properties`. The Jagex Launcher can't run on this Intel Mac (the installer is arm64
+only), so use the panel. It worked on 2026-11-30.
 
-What exists today `[measured: grep]`:
-- Every colour lives in `Palette.java` as `static final` constants (Braun-style warm neutrals, one
-  accent: `AMBER` for the caret). About 10 `Palette.` references across `src/main/java`.
-- Labels already use the RuneScape fonts (`FontManager.getRunescapeBoldFont()` / `getRunescapeFont()`
-  in `WayfarerOverlay.java:356`).
-- Marker colours are player-configurable defaults; a theme must decide whether it overrides them.
+## Theme notes (measured 2026-11-30, so they aren't re-derived)
 
-Open questions for the brainstorm (questions, not decisions):
-1. Is a theme only a palette swap, or does it also change shape (e.g. a stone/bevelled frame like the
-   OSRS interface, sprite-based ends)? Palette-only is a small refactor of `Palette` into a per-theme
-   value; frame art means sprites via `SpriteManager` or bundled PNGs (keep them small — AGENTS.md).
-2. Should the OSRS theme reuse the game's own interface sprites through `SpriteManager`, so it
-   follows the player's resource pack? `[assumed]` that the stone-border sprites are reachable by
-   `SpriteID` gameval constants — check before designing around it.
-3. Does the current Braun palette become the "Wayfarer" default theme, with OSRS as the second?
-4. Config: one `@ConfigItem` enum `theme`, with the existing per-marker colour overrides still
-   winning over the theme? (New key, so no migration needed — but don't rename existing keys.)
-5. Contrast: re-run the 4.5:1 label check (`contrast-sweep.py`) for each theme over bright and dark
-   scenery, since the OSRS brown/gold may not clear it where `SNOW_WHITE` does.
+- The 54% default opacity was measured against unrecorded scenery. Working backwards, the worst
+  case is light stone at about `#E8E4DC`: Classic's white gives 4.57:1 there. Use that sample for
+  every theme.
+- With OSRS yellow `#FFFF00` at 54%: the strip must be about as dark as `#0F0C08` (`#14120F`
+  already fails at 4.42). The game's real button stone, `#2B2825`, gives 3.74, so it can't be the
+  strip colour. OSRS orange `#FF981F` reaches about 1.6:1 as text, so it is used only for the caret line.
+- Colours sampled from the in-game chat buttons (from a scaled screenshot, so approximate): face
+  `#565151`, bevel `#776754`, dark edge `#2B2825`.
+- Each theme decides its surface, letters, ticks, outline and caret. Player-set marker colours
+  always win.
 
 ## How the sizing works (so it isn't re-derived)
 
