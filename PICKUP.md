@@ -38,11 +38,17 @@ without the planned fresh `reviewer` pass on revision 2, so that review is still
   2. The same Wilderness and PvP-world hiding as Players (`PvpAreas.hidesPlayers`).
   3. A friend gets the friend colour instead of the player colour. Friends are drawn after players and
      before monsters, so a threat is still never buried.
-  4. Default colour: the minimap's friend green. Sample it, don't guess, and check it on all four themes.
+  4. Default colour: the minimap's friend green. RuneLite's Minimap plugin has no default colours
+     (`friendColor()` etc. are abstract in `MinimapConfig`, so the game's own sprites are used
+     `[measured: javap, client 1.13.8]`), and the OSRS wiki gives no hex. So sample a screenshot
+     taken in-game, then check the colour on all four themes.
   5. Make the colour-or-none choice a pure function, and write its test first.
-- **Queued after that: clan markers,** in the minimap's clan colour (the operator thinks blue
-  `[assumed]`; sample it). The API has `isClanMember()` and `isFriendsChatMember()`; the minimap
-  colours them differently `[assumed]`, so decide whether both get markers. Same PvP hiding.
+- **Queued after that: clan markers.** The operator thought clan was blue, but the OSRS wiki
+  (Minimap, "Markers" table) says: green = friend, **purple = chat-channel member, orange = clan
+  member, blue = same team cape**, white = player `[documented]`. The wiki's image filenames pair
+  purple/orange the other way round, so confirm in-game. **Show the operator before building:** clan
+  orange would clash with this plugin's monster marker (`SIGNAL_ORANGE`), which is chosen to stand
+  out as the threat colour. The API has `isClanMember()` and `isFriendsChatMember()`. Same PvP hiding.
 - Deferred minors from review 1: done on `theme-doc-tidy`. The `CompassTheme` Javadoc one no
   longer applied, because revision 2 rewrote that Javadoc.
 
