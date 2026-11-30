@@ -2,26 +2,39 @@
 
 ## START HERE
 
-**State (2026-11-30):** branch `smaller-min-lengths`, PR to be opened once the operator pushes
-(the `block-dangerous-git` hook stops the agent from pushing). Untracked `bin/` and `.serena/` predate
-this work and were left alone on purpose. No worktrees.
+**State (2026-11-30, later):** branch `themes-stone` off `main` (`c09f0e7`, which merged PR #13). Four
+commits: spec and plan, `CompassTheme`, the Theme setting, and the outline fix. **Not pushed.** 34 tests
+pass. Untracked `bin/` and `.serena/` predate this work; `.superpowers/` is in `.git/info/exclude`.
 
-**Done: smaller minimum lengths, checked in-game 2026-11-30.** The operator sent screenshots of all
-four presets at 50/100/150/200% in the smallest window and a full window, and approved them. One
-thing was noticed and accepted under decision 2 below: from about 150% in the smallest window,
-Longsword and Godsword both reach the minimap and are the **same length**. Godsword is then scaled
-down more, so its letters look smaller ("Longsword wider, Godsword longer"). Don't reopen this
-without cause. The only real fix would be for Godsword to show more degrees at the same length.
-
-**Next: the Stone theme.** Spec: `docs/superpowers/specs/2026-11-30-stone-theme-design.md`
-(approved). Steps:
-1. Once `smaller-min-lengths` has merged, branch `themes-stone` off `main`.
-2. Invoke `superpowers:writing-plans` on the spec, then implement test-first.
-3. Launch `./gradlew run` for the operator's in-game check.
-
-Parchment is a separate pull request afterwards. It needs its own opacity floor, because a light
-strip with dark letters turns the contrast rules upside down. **Model:** Opus 5.5 medium for the
-plan; Sonnet 5.5 high can implement it.
+**In progress: themes (Wayfarer / Gielinor / Stone / Scroll). Built, 36 tests pass, not yet seen in-game.**
+- The design is revision 2, at the end of `docs/superpowers/specs/2026-11-30-stone-theme-design.md`. The
+  operator picked it from local mockups (`concepts/theme-mockups.html`; `concepts/` is in
+  `.git/info/exclude`).
+- Choosing a theme sets Background opacity to the theme's default (Wayfarer 42, the others 100). This
+  is done in `WayfarerPlugin.onConfigChanged`, and switching theme resets it.
+- Scroll's letters are 3.19:1. That was the operator's choice; the test allows 3:1 for Scroll only.
+- Revision 2 was built inline after the reviewed revision 1, with no separate plan. **Next session:** run
+  one fresh `reviewer` pass over `main..themes-stone` before the PR, then the in-game check:
+  1. Wayfarer is identical to the old look.
+  2. Each theme moves the slider (Wayfarer to 42, the others to 100).
+  3. Gielinor, Stone and Scroll in Pill, Square and Pointed: borders and rollers are clean at 50% and
+     200% UI size.
+  4. Stone's dark ticks are visible.
+  5. Scroll's letters are readable enough.
+- **Operator in-game check, 2026-11-30: all four themes "look amazing".** Findings:
+  - The opacity slider doesn't redraw until the settings panel is reopened. RuneLite 1.13.8's
+    `ConfigPanel` has no config-change listener (`[measured: javap]`), so a plugin can't refresh it
+    without reflection. The operator accepted this, and the Theme description now says to reopen
+    the panel. Expected behaviour, not a bug.
+  - Square + Scroll: the strip's square corners stick out past the rounded rollers. The operator
+    accepted it as is.
+- **Queued feature (operator idea): a green marker for friends,** matching the minimap's green friend
+  dots. It needs its own toggle and colour (default green) and should take precedence over the
+  player marker. Check the RuneLite friend API (`Player.isFriend()` `[assumed]`). It only mirrors
+  what the minimap already shows, but re-read the AGENTS.md PvP rules before building it.
+- Deferred minors from review 1: the `CompassTheme` Javadoc wording, and stale comments in
+  `WayfarerOverlay` (~line 400, "SNOW_WHITE labels, Default 54%") and in `Palette`'s class doc
+  ("one accent").
 
 **Follow-up (harness, not this repo):** `~/Apps/WORKFLOW/scripts/contrast-sweep.py` accepted
 `--from 40 --to 80` (meaning 4000-8000%) without refusing. It printed **negative** contrast ratios

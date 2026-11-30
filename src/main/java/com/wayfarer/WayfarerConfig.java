@@ -85,6 +85,18 @@ public interface WayfarerConfig extends Config
 		return 100;
 	}
 
+	@ConfigItem(
+		keyName = "theme",
+		name = "Theme",
+		description = "Wayfarer is the original, minimal look. Gielinor, Stone and Scroll follow the OSRS interface and are solid by default. Choosing a theme sets Background opacity to suit it (reopen this panel to see the new value); adjust it from there. Marker colours stay as you set them",
+		position = 5,
+		section = stripSection
+	)
+	default CompassTheme theme()
+	{
+		return CompassTheme.WAYFARER;
+	}
+
 	@ConfigSection(
 		name = "Markers",
 		description = "Dots on the strip showing which way nearby players, NPCs and ground items are. Only what the minimap already shows is marked",
