@@ -367,10 +367,11 @@ class WayfarerOverlay extends Overlay
 		graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-		// Default 54% is the lowest opacity at which the SNOW_WHITE labels
-		// clear 4.5:1 over bright stone, sand, fog and dark ground alike
+		// Opacity starts at the theme's default (Wayfarer 42%, the others solid).
+		// For Wayfarer, 54% is the lowest at which its SNOW_WHITE labels clear
+		// 4.5:1 over bright stone, sand, fog and dark ground alike
 		// (contrast-sweep, 2026-09-26: 4.52:1 worst case at 54%, 4.24 at 52%; 31% fell
-		// to ~1.6:1). Lower is the player's call, and the setting says so.
+		// to ~1.6:1). Below that is the player's call, and the setting says so.
 		CompassTheme theme = config.theme();
 		int surfaceAlpha = config.backgroundOpacity() * 255 / 100;
 		graphics.setColor(Palette.withAlpha(theme.surface(), surfaceAlpha));

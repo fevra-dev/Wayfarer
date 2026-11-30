@@ -2,11 +2,14 @@
 
 ## START HERE
 
-**State (2026-11-30, later):** branch `themes-stone` off `main` (`c09f0e7`, which merged PR #13). Four
-commits: spec and plan, `CompassTheme`, the Theme setting, and the outline fix. **Not pushed.** 34 tests
-pass. Untracked `bin/` and `.serena/` predate this work; `.superpowers/` is in `.git/info/exclude`.
+**State (2026-11-30, end):** PR #14 (themes) **merged** as `897874f`. The operator chose to merge
+without the planned fresh `reviewer` pass on revision 2, so that review is still owed (run it over
+`c09f0e7..897874f`). Branch `theme-doc-tidy` (PR, comment-only) fixes the stale comments in
+`WayfarerOverlay` and `Palette`. 36 tests pass. Untracked `bin/` and `.serena/` predate this work.
 
-**In progress: themes (Wayfarer / Gielinor / Stone / Scroll). Built, 36 tests pass, not yet seen in-game.**
+**Next:** (1) the owed reviewer pass over the themes merge, (2) the green friend-marker feature below.
+
+**Done: themes (Wayfarer / Gielinor / Stone / Scroll). Merged; the notes below are history.**
 - The design is revision 2, at the end of `docs/superpowers/specs/2026-11-30-stone-theme-design.md`. The
   operator picked it from local mockups (`concepts/theme-mockups.html`; `concepts/` is in
   `.git/info/exclude`).
@@ -32,9 +35,8 @@ pass. Untracked `bin/` and `.serena/` predate this work; `.superpowers/` is in `
   dots. It needs its own toggle and colour (default green) and should take precedence over the
   player marker. Check the RuneLite friend API (`Player.isFriend()` `[assumed]`). It only mirrors
   what the minimap already shows, but re-read the AGENTS.md PvP rules before building it.
-- Deferred minors from review 1: the `CompassTheme` Javadoc wording, and stale comments in
-  `WayfarerOverlay` (~line 400, "SNOW_WHITE labels, Default 54%") and in `Palette`'s class doc
-  ("one accent").
+- Deferred minors from review 1: done on `theme-doc-tidy`. The `CompassTheme` Javadoc one no
+  longer applied, because revision 2 rewrote that Javadoc.
 
 **Follow-up (harness, not this repo):** `~/Apps/WORKFLOW/scripts/contrast-sweep.py` accepted
 `--from 40 --to 80` (meaning 4000-8000%) without refusing. It printed **negative** contrast ratios
