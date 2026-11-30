@@ -25,10 +25,10 @@ Parchment follows as a separate pull request.
 
   | Role | Colour | Source |
   |---|---|---|
-  | Surface | `#0F0C08`, near-black warm brown | chosen to clear contrast (see below) |
+  | Surface | `#0F0C08`, near-black warm brown | chosen to clear contrast: 4.63:1 (see below). The wiki's darkest brown, `@ebony-brown #1b1612`, gives 4.27 and fails |
   | Letters (all eight) | `#FFFF00`, OSRS chat yellow | the game's text colour `[documented: OSRS UI convention]` |
-  | Outline (1px, follows shape) | `#776754`, bevel brown | sampled from the chat-button bevel in an in-game screenshot `[measured, from a scaled screenshot, so approximate]` |
-  | Ticks | stone grey-brown, final value chosen in-game | the builder's call |
+  | Outline (1px, follows shape) | `#736559`, the wiki's `@taupe-brown` | OSRS Wiki dark-mode palette `[documented]`. It agrees with the in-game chat-button bevel sampled from a screenshot, `#776754` `[measured]` |
+  | Ticks | `#B79D7E`, the wiki's `@kharid-sand` | OSRS Wiki dark-mode palette `[documented]`. It is drawn at the existing tick alpha |
   | Caret | `#FF981F`, OSRS orange | the game's title colour `[documented]` |
 
 - **Markers:** the player-set marker colours are unchanged in every theme.
@@ -50,6 +50,11 @@ At 54%, over `#E8E4DC`, with `#FFFF00` letters:
 
 So the strip has to stay near-black, and the stone character comes from the trim and the letters.
 `#FF981F` reaches about 1.6:1 as text, so it is used only for the caret line.
+
+## Sources
+
+- OSRS Wiki, `RuneScape:Theme` (revision 19 April 2026, read 2026-11-30, CC BY-NC-SA 3.0; hex values only are used as reference). Dark mode: `@ebony-brown #1b1612`, `@mocha-brown #28221d`, `@cacao-brown #312a25`, `@sable-brown #3e362f`, `@taupe-brown #736559`, `@kharid-sand #b79d7e`. Light mode, for **Parchment** later: `--body-main #e2dbc8`, `--body-light #d8ccb4`, `--body-mid #d0bd97`, `--body-dark #b8a282`, `--body-border #94866d`, `--button-dark #18140c`, `--button-border #3c352a`, `--osrsw-brown #605443`, `--link-color #936039`.
+- `RuneScape:Colour_codes` is a generic web colour list with no in-game UI colours, so nothing from it is used.
 
 ## Tests
 
