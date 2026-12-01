@@ -88,12 +88,17 @@ public class WayfarerPlugin extends Plugin
 		{
 			applyCentring();
 		}
-		// Choosing a theme moves the opacity slider to that theme's default:
-		// solid for the OSRS themes, 42% for Wayfarer. The player adjusts it
-		// from there; switching theme again resets it (operator, 2026-11-30).
+		// Choosing a theme moves the opacity slider to that theme's default
+		// (solid for the OSRS themes, 42% for Wayfarer), unless the player has
+		// moved it; see CompassTheme.opacityAfterThemeChange.
 		if (WayfarerConfig.GROUP.equals(event.getGroup()) && "theme".equals(event.getKey()))
 		{
-			configManager.setConfiguration(WayfarerConfig.GROUP, "backgroundOpacity", config.theme().defaultOpacity());
+			int current = config.backgroundOpacity();
+			int next = CompassTheme.opacityAfterThemeChange(event.getOldValue(), config.theme(), current);
+			if (next != current)
+			{
+				configManager.setConfiguration(WayfarerConfig.GROUP, "backgroundOpacity", next);
+			}
 		}
 	}
 

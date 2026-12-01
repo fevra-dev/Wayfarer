@@ -146,4 +146,41 @@ public class StripLengthTest
 			}
 		}
 	}
+
+	/**
+	 * Pointed's rings need the strip at least as wide as it is tall
+	 * (StripShape.inset). Exhaust every reachable size: each preset at every
+	 * UI size from 50% to 200% against every view width, and every marker
+	 * and icon size from 50% to 200% with each lane on or off. Today the
+	 * margin is one pixel: 75 wide against 74 high.
+	 */
+	@Test
+	public void theNarrowestStripIsNoNarrowerThanTheTallest()
+	{
+		int narrowest = Integer.MAX_VALUE;
+		for (StripLength length : StripLength.values())
+		{
+			for (int ui = 50; ui <= 200; ui++)
+			{
+				for (int view = 0; view <= 4000; view++)
+				{
+					narrowest = Math.min(narrowest, length.width(view, ui / 100.0));
+				}
+			}
+		}
+		int tallest = 0;
+		for (int marker = 50; marker <= 200; marker++)
+		{
+			for (int icon = 50; icon <= 200; icon++)
+			{
+				for (int lanes = 0; lanes < 4; lanes++)
+				{
+					tallest = Math.max(tallest, WayfarerOverlay.stripHeight((lanes & 1) != 0, (lanes & 2) != 0, marker / 100.0, icon / 100.0));
+				}
+			}
+		}
+		assertTrue("narrowest " + narrowest + " < tallest " + tallest, narrowest >= tallest);
+		assertEquals(75, narrowest);
+		assertEquals(74, tallest);
+	}
 }

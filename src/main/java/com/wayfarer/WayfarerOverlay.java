@@ -12,7 +12,6 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -164,6 +163,8 @@ class WayfarerOverlay extends Overlay
 	private double sizeScale = 1.0;
 	/** This frame's strip height: the two base lanes, plus the icon lane when in use. */
 	private int stripHeight = STRIP_HEIGHT;
+	/** The strip's outlines at its current shape and size; rebuilt only when either changes. */
+	private StripGeometry geometry;
 	/** Top of this frame's icon lane: under the markers, or under the labels when markers are off. */
 	private int iconTopY = STRIP_HEIGHT + 1;
 	/** This frame's marker and icon sizing, from Marker size and Icon size. */
@@ -226,10 +227,9 @@ class WayfarerOverlay extends Overlay
 		markerFarY = LABEL_BAND + (int) Math.round(MARKER_FAR_IN_LANE * markerScale);
 		double iconScale = config.iconSize() / 100.0;
 		iconSize = (int) Math.round(ICON_SIZE * iconScale);
-		int base = config.showPlayers() || config.showFriends() || config.showClan() || config.showChat() || config.showTeam() || config.showMonsters() || config.showNpcs() || config.showItems()
-			? LABEL_BAND + (int) Math.round(MARKER_LANE * markerScale) : LABEL_BAND;
-		iconTopY = base + 1;
-		stripHeight = base + (anyIconGroupShown() ? (int) Math.round(ICON_LANE * iconScale) : 0);
+		boolean markers = config.showPlayers() || config.showFriends() || config.showClan() || config.showChat() || config.showTeam() || config.showMonsters() || config.showNpcs() || config.showItems();
+		iconTopY = stripHeight(markers, false, markerScale, iconScale) + 1;
+		stripHeight = stripHeight(markers, anyIconGroupShown(), markerScale, iconScale);
 		int height = stripHeight + CARET_GAP + CARET_LENGTH + 1;
 		// Too big for the room beside the minimap: shrink the whole strip.
 		double scale = uiSize * config.length().fit(viewWidth, uiSize, room);
@@ -296,6 +296,17 @@ class WayfarerOverlay extends Overlay
 		return Math.max(Math.min(MIN_ROOM, viewWidth), room);
 	}
 
+	/**
+	 * The strip's height before UI size: the label band, plus the marker
+	 * lane while any marker kind is on, plus the icon lane while any icon
+	 * group is on, each lane scaled by its own size setting.
+	 */
+	static int stripHeight(boolean markers, boolean icons, double markerScale, double iconScale)
+	{
+		int base = markers ? LABEL_BAND + (int) Math.round(MARKER_LANE * markerScale) : LABEL_BAND;
+		return base + (icons ? (int) Math.round(ICON_LANE * iconScale) : 0);
+	}
+
 	/** Draws the strip at UI size, leaving the graphics transform as it found it. */
 	private void drawScaled(Graphics2D graphics, int stripWidth, double scale)
 	{
@@ -318,42 +329,27 @@ class WayfarerOverlay extends Overlay
 		return centerX + (int) Math.round(fraction * halfWidth);
 	}
 
-	private static void fillStripShape(Graphics2D graphics, StripShape shape, int width, int height)
-	{
-		int h = height;
-		switch (shape)
-		{
-			case PILL:
-				graphics.fillRoundRect(0, 0, width, h, h, h);
-				break;
-			case POINTED:
-				// Hexagonal tips: each end comes to a point at mid-height.
-				int tip = h / 2;
-				graphics.fillPolygon(new int[]{0, tip, width - tip, width, width - tip, tip}, new int[]{tip, 0, 0, tip, h, h}, 6);
-				break;
-			default:
-				graphics.fillRect(0, 0, width, h);
-		}
-	}
-
 	/**
 	 * Wooden scroll rollers over both ends: a dark rounded bar with a lighter,
-	 * horizontally shaded core, so it reads as a cylinder. Kept inside the
-	 * strip's own bounds so the overlay never clips it.
+	 * horizontally shaded core, so it reads as a cylinder. Both are cut to
+	 * the strip's shape (StripGeometry), so they never stick out past it.
 	 */
-	private static void drawRollers(Graphics2D graphics, CompassTheme theme, int width, int height, int alpha)
+	private static void drawRollers(Graphics2D graphics, CompassTheme theme, StripGeometry g, int alpha)
 	{
-		int rw = Math.max(5, Math.round(height * 0.27f));
+		int rw = g.rollerWidth();
 		Color dark = Palette.withAlpha(theme.rollerDark(), alpha);
 		Color light = Palette.withAlpha(theme.rollerLight(), alpha);
 		Paint previous = graphics.getPaint();
-		for (int x : new int[]{0, width - rw})
+		for (int i = 0; i < 2; i++)
 		{
+			int x = g.rollerX(i);
 			graphics.setColor(dark);
-			graphics.fill(new RoundRectangle2D.Double(x, 0, rw, height, rw, rw));
+			graphics.fill(g.roller(i));
+			// ponytail: one gradient allocated per roller per frame, Scroll only;
+			// cache it on (theme, alpha, x) if a profile ever shows it.
 			graphics.setPaint(new LinearGradientPaint(x + 1f, 0f, x + rw - 1f, 0f,
 				new float[]{0f, 0.45f, 1f}, new Color[]{dark, light, dark}));
-			graphics.fill(new RoundRectangle2D.Double(x + 1, 1, rw - 2, height - 2, rw - 2, rw - 2));
+			graphics.fill(g.rollerCore(i));
 			graphics.setPaint(previous);
 		}
 	}
@@ -374,16 +370,21 @@ class WayfarerOverlay extends Overlay
 		CompassTheme theme = config.theme();
 		int surfaceAlpha = config.backgroundOpacity() * 255 / 100;
 		graphics.setColor(Palette.withAlpha(theme.surface(), surfaceAlpha));
-		fillStripShape(graphics, config.shape(), stripWidth, stripHeight);
+		StripShape shape = config.shape();
+		if (geometry == null || !geometry.matches(shape, stripWidth, stripHeight))
+		{
+			geometry = new StripGeometry(shape, stripWidth, stripHeight);
+		}
+		graphics.fill(geometry.fill());
 		if (theme.outline() != null)
 		{
 			graphics.setColor(Palette.withAlpha(theme.outline(), surfaceAlpha));
-			graphics.fill(config.shape().ring(stripWidth, stripHeight, 0));
+			graphics.fill(geometry.outer());
 		}
 		if (theme.innerOutline() != null)
 		{
 			graphics.setColor(Palette.withAlpha(theme.innerOutline(), surfaceAlpha));
-			graphics.fill(config.shape().ring(stripWidth, stripHeight, 1));
+			graphics.fill(geometry.inner());
 		}
 
 		double heading = CompassMath.bearingDegrees(client.getCameraYaw());
@@ -443,7 +444,7 @@ class WayfarerOverlay extends Overlay
 
 		if (theme.rollers())
 		{
-			drawRollers(graphics, theme, stripWidth, stripHeight, surfaceAlpha);
+			drawRollers(graphics, theme, geometry, surfaceAlpha);
 		}
 
 		// Fixed center caret just below the strip, pointing up at the

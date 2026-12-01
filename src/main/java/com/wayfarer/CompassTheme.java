@@ -108,6 +108,28 @@ public enum CompassTheme
 		return defaultOpacity;
 	}
 
+	/**
+	 * The opacity to keep after the theme changes from {@code previousName}
+	 * (as saved: an enum name, or null when never set) to {@code next}. The
+	 * slider moves to the new theme's default only if it still sits at the
+	 * previous theme's default; a value the player chose stays. RuneLite
+	 * reports a profile switch as a theme change too, and gives no way to tell
+	 * the two apart, so this is what keeps a switch from overwriting the new
+	 * profile's opacity (review 2026-11-30, finding 1).
+	 */
+	static int opacityAfterThemeChange(String previousName, CompassTheme next, int current)
+	{
+		CompassTheme previous = WAYFARER;
+		for (CompassTheme t : values())
+		{
+			if (t.name().equals(previousName))
+			{
+				previous = t;
+			}
+		}
+		return current == previous.defaultOpacity ? next.defaultOpacity : current;
+	}
+
 	/** Whether letters get the 1px dark drop shadow. A light strip doesn't want one. */
 	boolean letterShadow()
 	{

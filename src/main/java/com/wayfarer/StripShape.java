@@ -27,13 +27,17 @@ public enum StripShape
 	 */
 	Area ring(int width, int height, int inset)
 	{
-		Area ring = new Area(inset == 0 ? fillShape(width, height) : insetShape(width, height, inset));
-		ring.subtract(new Area(insetShape(width, height, inset + 1)));
+		Area ring = new Area(inset == 0 ? fill(width, height) : inset(width, height, inset));
+		ring.subtract(new Area(inset(width, height, inset + 1)));
 		return ring;
 	}
 
-	/** The geometry WayfarerOverlay fills; keep the two in step. */
-	private Shape fillShape(int width, int height)
+	/**
+	 * The strip's outline, which WayfarerOverlay fills. The only copy: the
+	 * rings, the rollers and the tests are all cut from it (review 2026-11-30,
+	 * finding 3: there were three copies, and the tests checked the wrong pair).
+	 */
+	Shape fill(int width, int height)
 	{
 		switch (this)
 		{
@@ -47,8 +51,17 @@ public enum StripShape
 		}
 	}
 
-	/** The fill moved {@code d} pixels inward along every edge. */
-	private Shape insetShape(int width, int height, double d)
+	/**
+	 * The fill moved {@code d} pixels inward along every edge.
+	 * ponytail: Pointed needs width >= height; narrower, the inset edges
+	 * cross and the rings spill or overlap (measured 2026-11-30: at every
+	 * height 18-74 the widest failing width was height - 1 or - 2; Pill and
+	 * Square never failed from width 2). The narrowest reachable strip is 75
+	 * wide and the tallest 74 high, a margin of one pixel: lowering Dagger's
+	 * floor or raising a lane height breaks it. StripShapeTest sweeps that
+	 * range; StripLengthTest pins the margin.
+	 */
+	Shape inset(int width, int height, double d)
 	{
 		switch (this)
 		{
