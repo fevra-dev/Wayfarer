@@ -31,22 +31,18 @@ final class StripGeometry
 		this.outer = shape.ring(width, height, 0);
 		this.inner = shape.ring(width, height, 1);
 
-		// Rollers follow the strip's shape: the bar is cut to the fill and its
-		// light core to the first inset, so neither sticks out past a Pill's
-		// round end or a Pointed tip (review 2026-11-30, finding 5).
+		// Rollers are whole rounded bars at both ends on every shape, so they
+		// read as a scroll's rolls. On Pill and Pointed they stand past the
+		// strip's outline on purpose: cutting them to the shape was tried and
+		// the operator preferred the full rolls (2026-11-30). They stay inside
+		// the strip's bounding box, so the overlay never clips them.
 		int rw = rollerWidth(height);
 		this.rollerX = new int[]{0, width - rw};
-		Area body = new Area(fill);
-		Area insetBody = new Area(shape.inset(width, height, 1));
 		for (int i = 0; i < 2; i++)
 		{
 			int x = rollerX[i];
-			Area bar = new Area(new RoundRectangle2D.Double(x, 0, rw, height, rw, rw));
-			bar.intersect(body);
-			rollers[i] = bar;
-			Area core = new Area(new RoundRectangle2D.Double(x + 1, 1, rw - 2, height - 2, rw - 2, rw - 2));
-			core.intersect(insetBody);
-			rollerCores[i] = core;
+			rollers[i] = new Area(new RoundRectangle2D.Double(x, 0, rw, height, rw, rw));
+			rollerCores[i] = new Area(new RoundRectangle2D.Double(x + 1, 1, rw - 2, height - 2, rw - 2, rw - 2));
 		}
 	}
 

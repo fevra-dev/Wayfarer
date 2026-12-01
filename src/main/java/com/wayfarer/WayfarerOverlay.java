@@ -367,8 +367,8 @@ class WayfarerOverlay extends Overlay
 
 	/**
 	 * Wooden scroll rollers over both ends: a dark rounded bar with a lighter,
-	 * horizontally shaded core, so it reads as a cylinder. Both are cut to
-	 * the strip's shape (StripGeometry), so they never stick out past it.
+	 * horizontally shaded core, so it reads as a cylinder. Full rolls on
+	 * every shape, inside the strip's bounds (StripGeometry).
 	 */
 	private static void drawRollers(Graphics2D graphics, CompassTheme theme, StripGeometry g, int alpha)
 	{

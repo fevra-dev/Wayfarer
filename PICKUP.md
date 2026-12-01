@@ -155,6 +155,9 @@ only), so use the panel. It worked on 2026-11-30.
 3. When the strip is too big, shrink the whole strip rather than only its length (the "Rams fix"),
    so it doesn't get cramped.
 4. A strip the player placed is never resized because of where it sits.
+5. Scroll's rollers are full rounded rolls at both ends on every shape, standing past a Pill or
+   Pointed outline. Cutting them to the shape was built and tried in-game; the operator kept the
+   full rolls because they read as a scroll (2026-11-30).
 
 ## Testing reminder
 

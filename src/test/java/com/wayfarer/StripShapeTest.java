@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import java.awt.Shape;
 import java.awt.geom.Area;
+import java.awt.geom.RoundRectangle2D;
+import java.awt.geom.Rectangle2D;
 import org.junit.Test;
 
 public class StripShapeTest
@@ -87,13 +89,14 @@ public class StripShapeTest
 	}
 
 	/**
-	 * Review 2026-11-30, finding 5: Scroll's rollers were a fixed rounded bar,
-	 * so on Pill and Pointed they stuck out past the strip. They now follow
-	 * the shape: the bar inside the fill, its light core inside the first
-	 * inset, and on Square they are the untouched bar.
+	 * Scroll's rollers are the full rounded bar at both ends on every shape:
+	 * cutting them to Pill and Pointed (review 2026-11-30, finding 5) was
+	 * tried and the operator kept the full rolls. They stay inside the
+	 * strip's bounding box, so the overlay never clips them, and the light
+	 * core sits inside the bar.
 	 */
 	@Test
-	public void rollersFollowTheShape()
+	public void rollersAreFullRollsInsideTheStripBounds()
 	{
 		for (StripShape shape : StripShape.values())
 		{
@@ -103,19 +106,18 @@ public class StripShapeTest
 				{
 					StripGeometry g = new StripGeometry(shape, w, h);
 					String at = shape + " " + w + "x" + h;
+					int rw = StripGeometry.rollerWidth(h);
+					Rectangle2D box = new Rectangle2D.Double(0, 0, w, h);
 					for (int i = 0; i < 2; i++)
 					{
-						assertTrue(at + " roller spills", !spills(g.roller(i), g.fill()));
-						assertTrue(at + " core spills", !spills(g.rollerCore(i), g.roller(i)));
-						assertTrue(at + " roller is empty", area(g.roller(i)) > 0);
+						Area bar = new Area(new RoundRectangle2D.Double(g.rollerX(i), 0, rw, h, rw, rw));
+						assertTrue(at + " roller " + i + " is not the full roll", !spills(bar, g.roller(i)) && !spills(g.roller(i), bar));
+						assertTrue(at + " roller leaves the bounds", !spills(g.roller(i), box));
+						assertTrue(at + " core leaves the roller", !spills(g.rollerCore(i), g.roller(i)));
 					}
 				}
 			}
 		}
-		StripGeometry square = new StripGeometry(StripShape.SQUARE, 200, 30);
-		int rw = StripGeometry.rollerWidth(30);
-		Area bar = new Area(new java.awt.geom.RoundRectangle2D.Double(0, 0, rw, 30, rw, rw));
-		assertTrue("Square roller changed", !spills(bar, square.roller(0)) && !spills(square.roller(0), bar));
 	}
 
 	/** Same inputs, same object: the overlay rebuilds only when the size or shape changes. */
