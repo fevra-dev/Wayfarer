@@ -70,11 +70,10 @@ final class Palette
 	static final Color MINIMAP_PURPLE = new Color(0xAA, 0x00, 0xBE);
 
 	/**
-	 * Clan members (the wiki's Minimap_clan_chat_marker.png, labelled orange).
-	 * ponytail: placeholder [assumed]; the wiki refuses scripted downloads,
-	 * so replace with the sprite's face colour once the operator saves it.
+	 * Clan members. Sprite face #FF8A00 (shade #D07C18, #9C5F16), from the
+	 * wiki's Minimap_clan_chat_marker.png, which the wiki labels orange.
 	 */
-	static final Color MINIMAP_ORANGE = new Color(0xFF, 0x80, 0x00);
+	static final Color MINIMAP_ORANGE = new Color(0xFF, 0x8A, 0x00);
 
 	/** Players wearing your team cape. Sprite face #136EF7. */
 	static final Color MINIMAP_BLUE = new Color(0x13, 0x6E, 0xF7);
