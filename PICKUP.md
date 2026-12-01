@@ -2,16 +2,17 @@
 
 ## START HERE
 
-**State (2026-11-30, late):** on branch `settings-copy` (from `main` at `38c5c9e`), not yet in a
-PR: shorter settings descriptions. Merged today: #14 themes (`897874f`), #16 friend
-markers (`d70e39d`), #17 clan/chat/team markers + minimap colours + dot shadow (`38c5c9e`). 40 tests
+**State (2026-11-30, late):** on branch `strip-over-hitsplats` (from `main` at `ba733e0`), not yet
+in a PR. Merged today: #14 themes (`897874f`), #16 friend markers (`d70e39d`), #17 clan/chat/team
+markers + minimap colours + dot shadow (`38c5c9e`), #18 settings descriptions (`ba733e0`). 40 tests
 pass. Untracked `bin/` and `.serena/` predate this work.
 
 **Next:**
-1. **`settings-copy`:** settings descriptions cut to one plain sentence each (operator asked for
-   Rams-style hover text, starting with UI size and Theme). Needs an in-game look at the hover
-   text, then a PR.
-2. **Hitsplats and health bars draw over the strip** (details below). One line, `/scope` first.
+1. **`strip-over-hitsplats`:** overlay layer `ABOVE_SCENE` to `UNDER_WIDGETS`. RuneLite paints
+   `UNDER_WIDGETS` from `Hooks.drawAboveOverheads()` and `ABOVE_SCENE` from `drawScene()`, so the
+   strip now draws after hitsplats and health bars `[measured: javap, client 1.13.8]`. Needs the
+   in-game check in "Queued: hitsplats" below, then a PR.
+2. (settings-copy: merged as #18.)
 3. **Owed reviewer pass** over the themes merge (`c09f0e7..897874f`); the operator merged #14 without it.
 4. **Clan, chat-channel and team-cape dots** not yet seen live; the operator will check with a clanmate.
 
