@@ -54,6 +54,10 @@ without the planned fresh `reviewer` pass on revision 2, so that review is still
 - Deferred minors from review 1: done on `theme-doc-tidy`. The `CompassTheme` Javadoc one no
   longer applied, because revision 2 rewrote that Javadoc.
 
+**Queued: hitsplats and health bars draw over the strip** (operator screenshot, Scroll theme, 2026-11-30: a goblin's blue hitsplat and a health bar sat on top of the icon row). Cause is ours: `WayfarerOverlay` uses `OverlayLayer.ABOVE_SCENE` (`WayfarerOverlay.java:202`, unchanged since the first commit). Candidate fix: `OverlayLayer.UNDER_WIDGETS`, which should draw after hitsplats and health bars but still under the minimap, chat and side panels `[assumed: from RuneLite's layer names, not tested]`. Check in-game: a hitsplat under the strip, the strip still under open interfaces (bank, chat), and that dragging and snapping still work. One-line change, so `/scope` then implement.
+
+**Clan markers in-game:** operator saw the strip on all four themes and approved it; clan, chat-channel and team-cape dots not yet seen live (no such players nearby). Operator will confirm with a clanmate later; not blocking the PR.
+
 **Follow-up (harness, not this repo):** `~/Apps/WORKFLOW/scripts/contrast-sweep.py` accepted
 `--from 40 --to 80` (meaning 4000-8000%) without refusing. It printed **negative** contrast ratios
 and exited 1 ("none clear") instead of 2 ("could not check") `[measured 2026-11-30]`. It should
