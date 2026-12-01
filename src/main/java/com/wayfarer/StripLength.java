@@ -52,7 +52,11 @@ public enum StripLength
 	 */
 	int width(int viewportWidth, double scale)
 	{
-		return (int) (width(viewportWidth) * Math.min(scale, MAX_GROWTH) / scale);
+		// Up to MAX_GROWTH the drawn width is the preset's own, exactly:
+		// width * scale / scale in floating point came out one short in about
+		// 4% of cases (BugPropertiesTest, 2026-11-30), which stalled UI size.
+		int width = width(viewportWidth);
+		return scale <= MAX_GROWTH ? width : (int) (width * MAX_GROWTH / scale);
 	}
 
 	/**

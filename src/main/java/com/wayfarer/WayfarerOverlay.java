@@ -159,8 +159,6 @@ class WayfarerOverlay extends Overlay
 	 * cell if that shows up.
 	 */
 	private final Set<Long> occupied = new HashSet<>();
-	/** Shrink when zoomed out: marker size multiplier for this frame. */
-	private double sizeScale = 1.0;
 	/** This frame's strip height: the two base lanes, plus the icon lane when in use. */
 	private int stripHeight = STRIP_HEIGHT;
 	/** The strip's outlines at its current shape and size; rebuilt only when either changes. */
@@ -169,8 +167,6 @@ class WayfarerOverlay extends Overlay
 	private int iconTopY = STRIP_HEIGHT + 1;
 	/** This frame's marker and icon sizing, from Marker size and Icon size. */
 	private double markerScale = 1.0;
-	private int markerRailY = LABEL_BAND + MARKER_RAIL_IN_LANE;
-	private int markerFarY = LABEL_BAND + MARKER_FAR_IN_LANE;
 	private int iconSize = ICON_SIZE;
 
 	/**
@@ -223,8 +219,6 @@ class WayfarerOverlay extends Overlay
 		// Each lane exists only while something uses it: markers off drops the
 		// marker lane, icons off drops the icon lane, both off leaves the labels.
 		markerScale = config.markerSize() / 100.0;
-		markerRailY = LABEL_BAND + (int) Math.round(MARKER_RAIL_IN_LANE * markerScale);
-		markerFarY = LABEL_BAND + (int) Math.round(MARKER_FAR_IN_LANE * markerScale);
 		double iconScale = config.iconSize() / 100.0;
 		iconSize = (int) Math.round(ICON_SIZE * iconScale);
 		boolean markers = config.showPlayers() || config.showFriends() || config.showClan() || config.showChat() || config.showTeam() || config.showMonsters() || config.showNpcs() || config.showItems();
@@ -305,6 +299,36 @@ class WayfarerOverlay extends Overlay
 	{
 		int base = markers ? LABEL_BAND + (int) Math.round(MARKER_LANE * markerScale) : LABEL_BAND;
 		return base + (icons ? (int) Math.round(ICON_LANE * iconScale) : 0);
+	}
+
+	/**
+	 * A marker's look as {y, diameter, alpha}. Pure, and handed every input
+	 * drawMarker has, so tests can show which ones it ignores: distance and
+	 * zoom never change alpha (solid dots, 2026-11-30); zoom never changes
+	 * height (01f0de6), and changes size only with Shrink when zoomed out.
+	 * Zoom is clamped to 0..1: the client's zoom value is not guaranteed to
+	 * sit inside its own limits, and outside them the size ran past the
+	 * Marker size setting.
+	 */
+	static int[] markerLook(double distFraction, double zoomIn, double edge, double appear, int colorAlpha,
+		boolean byHeight, boolean bySize, boolean shrink, double markerScale)
+	{
+		int railY = LABEL_BAND + (int) Math.round(MARKER_RAIL_IN_LANE * markerScale);
+		int farY = byHeight ? LABEL_BAND + (int) Math.round(MARKER_FAR_IN_LANE * markerScale) : railY;
+		double zoom = Math.max(0.0, Math.min(1.0, zoomIn));
+		double sizeScale = markerScale * (shrink ? SHRINK_ZOOMED_OUT + (1.0 - SHRINK_ZOOMED_OUT) * zoom : 1.0);
+		int near = bySize ? MARKER_NEAR_SIZE : MARKER_DOT_SIZE;
+		int far = bySize ? MARKER_FAR_SIZE : MARKER_DOT_SIZE;
+		int size = Math.max(MARKER_MIN_SIZE, (int) Math.round(CompassMath.byDistance(distFraction, near, far) * sizeScale));
+		// Keep the dot and its 1px shadow inside the marker lane: at small
+		// Marker sizes with Distance as size, a near dot's shadow ran 1px past
+		// the strip's bottom (BugPropertiesTest, 2026-11-30). The limit uses the
+		// dot's largest size (zoomed fully in), so zoom still never moves it.
+		int largest = Math.max(MARKER_MIN_SIZE, (int) Math.round(CompassMath.byDistance(distFraction, near, far) * markerScale));
+		int laneBottom = LABEL_BAND + (int) Math.round(MARKER_LANE * markerScale);
+		int y = Math.min(CompassMath.byDistance(distFraction, railY, farY), laneBottom - 1 - (largest - largest / 2));
+		int alpha = (int) Math.round(edge * appear * colorAlpha);
+		return new int[]{y, size, alpha};
 	}
 
 	/** Draws the strip at UI size, leaving the graphics transform as it found it. */
@@ -467,23 +491,24 @@ class WayfarerOverlay extends Overlay
 		final int rangeLocal;
 		final int centerX;
 		final int halfWidth;
-		final int nearY;
-		final int farY;
-		final int nearSize;
-		final int farSize;
+		/** This frame's settings and camera zoom, for markerLook. */
+		final boolean byHeight;
+		final boolean bySize;
+		final boolean shrink;
+		final double zoomIn;
 
 		Frame(double heading, LocalPoint me, int rangeLocal, int centerX, int halfWidth,
-			int nearY, int farY, int nearSize, int farSize)
+			boolean byHeight, boolean bySize, boolean shrink, double zoomIn)
 		{
 			this.heading = heading;
 			this.me = me;
 			this.rangeLocal = rangeLocal;
 			this.centerX = centerX;
 			this.halfWidth = halfWidth;
-			this.nearY = nearY;
-			this.farY = farY;
-			this.nearSize = nearSize;
-			this.farSize = farSize;
+			this.byHeight = byHeight;
+			this.bySize = bySize;
+			this.shrink = shrink;
+			this.zoomIn = zoomIn;
 		}
 	}
 
@@ -515,10 +540,9 @@ class WayfarerOverlay extends Overlay
 		{
 			return;
 		}
-		boolean bySize = config.distanceAsSize();
+		boolean shrink = config.shrinkWhenZoomedOut();
 		Frame frame = new Frame(heading, me, config.nearbyRange() * LOCAL_TILE_SIZE, centerX, halfWidth,
-			markerRailY, config.distanceAsHeight() ? markerFarY : markerRailY,
-			bySize ? MARKER_NEAR_SIZE : MARKER_DOT_SIZE, bySize ? MARKER_FAR_SIZE : MARKER_DOT_SIZE);
+			config.distanceAsHeight(), config.distanceAsSize(), shrink, shrink ? zoomIn() : 1.0);
 
 		long now = System.nanoTime();
 		frameSeconds = lastFrameNanos == 0 ? 0 : Math.min(MAX_FRAME_SECONDS, (now - lastFrameNanos) / 1e9);
@@ -526,7 +550,6 @@ class WayfarerOverlay extends Overlay
 		frameNumber++;
 		occupied.clear();
 		occupiedIcons.clear();
-		sizeScale = markerScale * (config.shrinkWhenZoomedOut() ? SHRINK_ZOOMED_OUT + (1.0 - SHRINK_ZOOMED_OUT) * zoomIn() : 1.0);
 		clockSeconds += frameSeconds;
 
 		// Actors live in the main world view or aboard a boat (Sailing), each
@@ -884,11 +907,13 @@ class WayfarerOverlay extends Overlay
 		double dist = Math.sqrt((double) distSq);
 		double distFraction = dist / frame.rangeLocal;
 		double appear = CompassMath.appearFade(clockSeconds - shown.born, MARKER_FADE_IN_SECONDS);
-		int alpha = (int) Math.round(edge * appear * color.getAlpha());
+		int[] look = markerLook(distFraction, frame.zoomIn, edge, appear, color.getAlpha(),
+			frame.byHeight, frame.bySize, frame.shrink, markerScale);
+		int y = look[0];
+		int size = look[1];
+		int alpha = look[2];
 
 		int x = frame.centerX + (int) Math.round(fraction * frame.halfWidth);
-		int y = CompassMath.byDistance(distFraction, frame.nearY, frame.farY);
-		int size = Math.max(MARKER_MIN_SIZE, (int) Math.round(CompassMath.byDistance(distFraction, frame.nearSize, frame.farSize) * sizeScale));
 		long cell = ((long) (x / DEDUPE_PX) << 40) | ((long) (y / DEDUPE_PX) << 24) | (color.getRGB() & 0xFFFFFFL);
 		if (!occupied.add(cell))
 		{
