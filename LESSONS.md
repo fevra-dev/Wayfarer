@@ -5,6 +5,66 @@ explained in the glossary at the bottom.
 
 ---
 
+## 2026-11-30 — Friend markers: see-through dots, and a setting nobody could see
+
+**Bottom line:** the dots were faded on purpose in three ways, and in-game screenshots showed every
+one of them costing colour. Fading is now only for the strip's ends and the first moment a dot appears.
+
+### 1. A see-through dot is not the colour you picked
+
+- **What happened:** dots were drawn at 47% to 90% strength depending on distance, and at 20% right
+  next to you. On the brown Gielinor strip, white measured `#8C857C` (grey), and a friend's green went
+  pale (`#316F25` alone, `#5E9E55` with a white dot under it).
+- **Why:** a half-transparent dot is mixed with whatever is behind it: the strip, or another dot.
+- **Fix:** dots are solid. Distance was already shown by height and size, so fading it as well
+  only cost colour. The near-tile fade went too, after a second check showed close dots going dull.
+- **What it was for:** someone walking past you swings across the strip fast. The dots' speed limit
+  (half a strip width a second, `MARKER_MAX_DEG_PER_SEC`) already handles that without dimming, so
+  watch for it before adding anything.
+- **How it was found:** reading the pixel colours out of the operator's screenshots, not by eye.
+
+### 2. Removed: "Range follows zoom"
+
+- **What it did:** zooming the camera in cut how far away things got dots, to about a third of Range.
+- **Why it went:** it was off by default, so the operator couldn't tell what it did. It duplicated
+  Range, and a note in the code said it might do nothing in one of the two window modes, which was
+  never checked. Less, but better.
+- **Saved settings:** none needed migrating. Anyone who had it on now gets their full Range.
+- **If it comes back:** it's in git history (`CompassMath.zoomedRange` and its test). Check that zoom
+  works in both resizable and fixed mode first.
+
+---
+
+## 2026-11-30 — Themes (PR #14) and planning the friend marker
+
+**Bottom line:** two questions were settled by checking the source, not by memory or by more code.
+One saved a colour clash before any code existed; the other turned a "bug" into one sentence of help.
+
+### 1. A game fact you remember is not a game fact
+
+**Bottom line:** any colour that means something in the game has to come from the game.
+
+- **What happened:** the plan for clan markers said "blue, like the minimap". The OSRS wiki says blue
+  means *same team cape*; clan members are orange, and chat-channel members purple.
+- **Why it mattered:** orange is already this plugin's threat colour (attackable NPCs). Clan markers
+  in "the minimap's colour" would have looked exactly like monsters.
+- **What to do:** check the wiki, or a screenshot from the game, before choosing a colour that copies
+  the game. Even then, RuneLite gave no exact value (it keeps the game's own dot images), so sample a
+  real screenshot for the exact colour.
+
+### 2. Not every glitch on screen is yours to fix
+
+**Bottom line:** first find out whose code draws the thing that looks wrong.
+
+- **What happened:** choosing a theme changes the opacity setting, but the slider on screen didn't
+  move until the panel was reopened.
+- **Cause:** RuneLite's settings panel (1.13.8) never listens for settings changing, which we
+  confirmed by reading its compiled code with *javap*. Forcing it to redraw would need *reflection*,
+  which hub plugins are not allowed to use.
+- **Fix:** one sentence in the setting's description: reopen the panel to see the new value.
+
+---
+
 ## 2026-11-28 — Adding UI size (PR #11)
 
 **Bottom line:** it took six rounds to get the size setting right, and every bug was caught by the
@@ -113,3 +173,6 @@ sound.
 | Fit factor | A number of at most 1 that the whole strip is multiplied by so it fits the space available |
 | Dead zone | A range of a setting where moving it changes nothing on screen |
 | Rams | Dieter Rams, the designer whose principle "less, but better" guides this plugin's look |
+| javap | A tool that comes with Java and lists what a compiled class contains, so you can check what a library does without its source code |
+| Alpha | How solid a colour is drawn, from 0 (invisible) to 255 (solid). Anything in between mixes with what is behind it |
+| Reflection | A Java feature that lets code reach into another class's private parts at run time. RuneLite forbids it in hub plugins |

@@ -16,6 +16,7 @@ what's around you and which way it is.
 | Dot | Meaning |
 |---|---|
 | White | Another player |
+| Green | A player on your friends list |
 | Orange | An NPC you can attack |
 | Yellow | Any other NPC |
 | Red | Items on the ground, such as drops (one dot per tile, like the minimap) |
@@ -28,7 +29,7 @@ Only things that already appear on your minimap are marked.
 ### How it behaves
 
 - **Near and far.** By default, distant dots sit higher in their row, like things on the horizon.
-  Dots within the last few tiles fade down, since you can already see them on screen.
+  Dots are solid at any distance, so their colour holds over every theme.
 - **Calm movement.** Dots glide rather than jump, and never cross more than half the strip in a
   second. Turning your camera still moves everything instantly.
 - **Crowds.** A crowd standing on one spot shows as one dot, not a growing blob.
@@ -65,11 +66,10 @@ Only things that already appear on your minimap are marked.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Players, Monsters, Other NPCs, Ground items | On | Each kind of dot has its own switch and colour picker (with transparency) |
+| Players, Friends, Monsters, Other NPCs, Ground items | On | Each kind of dot has its own switch and colour picker (with transparency). Friends works with Players off, for a friends-only view |
 | Range | 30 tiles | How far away something can be and still get a dot (4 to 50) |
 | Distance as height | On | Distant dots sit higher in their row |
 | Distance as size | Off | Distant dots draw smaller |
-| Range follows zoom | Off | Zooming in narrows the range to the nearest third or so (never under 4 tiles), the way the minimap shows less as it zooms in |
 | Shrink when zoomed out | Off | Like looking down from higher up: the further out you zoom, the smaller every dot |
 | Marker size | 100% | Size of the dots, 50% to 200%, on top of UI size. The strip grows taller to fit larger dots |
 
@@ -81,7 +81,7 @@ Only things that already appear on your minimap are marked.
 | Altars | Slayer masters, Quests, Dungeons |
 | Shops | Services (tutors, estate agent, makeovers) |
 
-Icons always reach your full Range, whatever your zoom. **Icon size** (50% to 200%, on top of UI size) sets how big they draw; the strip grows taller to fit larger icons.
+Icons reach your full Range. **Icon size** (50% to 200%, on top of UI size) sets how big they draw; the strip grows taller to fit larger icons.
 
 The **Reset** button at the bottom of the settings panel puts everything back to the defaults. To move
 the strip, turn off **Centre on game view**, then hold Alt (Option on a Mac) and drag, the way RuneLite

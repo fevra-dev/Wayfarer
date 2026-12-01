@@ -104,18 +104,6 @@ final class CompassMath
 	}
 
 	/**
-	 * Marker range under "range follows zoom": the full range when zoomed
-	 * all the way out (zoomIn 0), shrinking linearly to minFraction of it
-	 * when zoomed all the way in (zoomIn 1). Never below floorTiles (or the
-	 * full range, if that is smaller).
-	 */
-	static double zoomedRange(double rangeTiles, double zoomIn, double minFraction, double floorTiles)
-	{
-		double z = Math.max(0.0, Math.min(1.0, zoomIn));
-		return Math.max(Math.min(floorTiles, rangeTiles), rangeTiles * (1.0 - (1.0 - minFraction) * z));
-	}
-
-	/**
 	 * True when a marker's true bearing has jumped more than snapDegrees from
 	 * where it is shown — e.g. someone running straight through you, whose
 	 * bearing flips ~180 degrees. Easing that would slide the marker the
@@ -130,24 +118,6 @@ final class CompassMath
 	static double appearFade(double ageSeconds, double fadeSeconds)
 	{
 		return Math.max(0.0, Math.min(1.0, ageSeconds / fadeSeconds));
-	}
-
-	/**
-	 * Near-field fade for markers. Bearing to a moving actor changes at
-	 * speed / distance, so something passing within a tile or two swings
-	 * across the whole strip in a fraction of a second — the most
-	 * eye-catching motion on the HUD, for the actor you can already see
-	 * in the scene. Returns floor at distance 0, rising linearly to 1.0 at
-	 * fadeTiles and beyond. Quiets the flick without delaying or moving
-	 * the marker, so it still points truthfully.
-	 */
-	static double nearFade(double distanceTiles, double fadeTiles, double floor)
-	{
-		if (distanceTiles >= fadeTiles)
-		{
-			return 1.0;
-		}
-		return floor + (1.0 - floor) * Math.max(0.0, distanceTiles) / fadeTiles;
 	}
 
 	/**

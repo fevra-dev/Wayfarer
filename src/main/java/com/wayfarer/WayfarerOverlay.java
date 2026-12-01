@@ -85,10 +85,6 @@ class WayfarerOverlay extends Overlay
 		InterfaceID.ToplevelOsrsStretch.MAP_CONTAINER, InterfaceID.ToplevelOsrsStretch.ORBS,
 		InterfaceID.ToplevelPreEoc.MAP_CONTAINER, InterfaceID.ToplevelPreEoc.ORBS,
 	};
-	/** Range follows zoom: fraction of the full range left when zoomed all the way in. */
-	private static final double ZOOM_MIN_RANGE_FRACTION = 0.35;
-	/** ...but never narrower than this; at 1-3 tiles the strip empties out. */
-	private static final double ZOOM_RANGE_FLOOR_TILES = 4.0;
 
 	/** Caret alpha for every theme: the caret is a hairline, drawn just short of opaque. */
 	private static final int CARET_ALPHA = 230;
@@ -124,9 +120,6 @@ class WayfarerOverlay extends Overlay
 	private static final int MARKER_LANE = STRIP_HEIGHT - LABEL_BAND;
 	private static final int MARKER_RAIL_IN_LANE = 7;
 	private static final int MARKER_FAR_IN_LANE = 1;
-	/** Markers closer than this many tiles fade toward NEAR_FADE_FLOOR. */
-	private static final double NEAR_FADE_TILES = 4.0;
-	private static final double NEAR_FADE_FLOOR = 0.2;
 	/** Marker easing (see CompassMath.smoothBearing): time constant, and top speed of half a strip width a second. */
 	private static final double MARKER_EASE_SECONDS = 0.35;
 	private static final double MARKER_MAX_DEG_PER_SEC = 60.0;
@@ -150,6 +143,9 @@ class WayfarerOverlay extends Overlay
 
 	/** Reused per frame so attackable NPCs can be drawn last without a second NPC pass. */
 	private final List<NPC> threats = new ArrayList<>();
+
+	/** Reused per frame so friends draw after strangers, from the same player pass. */
+	private final List<Player> friends = new ArrayList<>();
 	/** Reused per frame: the main world view plus one per boat. */
 	private final List<WorldView> views = new ArrayList<>();
 	/**
@@ -227,7 +223,7 @@ class WayfarerOverlay extends Overlay
 		markerFarY = LABEL_BAND + (int) Math.round(MARKER_FAR_IN_LANE * markerScale);
 		double iconScale = config.iconSize() / 100.0;
 		iconSize = (int) Math.round(ICON_SIZE * iconScale);
-		int base = config.showPlayers() || config.showMonsters() || config.showNpcs() || config.showItems()
+		int base = config.showPlayers() || config.showFriends() || config.showMonsters() || config.showNpcs() || config.showItems()
 			? LABEL_BAND + (int) Math.round(MARKER_LANE * markerScale) : LABEL_BAND;
 		iconTopY = base + 1;
 		stripHeight = base + (anyIconGroupShown() ? (int) Math.round(ICON_LANE * iconScale) : 0);
@@ -463,10 +459,8 @@ class WayfarerOverlay extends Overlay
 	{
 		final double heading;
 		final LocalPoint me;
-		/** Cutoff: markers beyond this are not drawn (narrows with zoom). */
+		/** Range in local units: the cutoff, and the scale for height and size. */
 		final int rangeLocal;
-		/** Scale for height, size and fade: always the full Range, so zoom never resizes a marker. */
-		final int scaleLocal;
 		final int centerX;
 		final int halfWidth;
 		final int nearY;
@@ -474,13 +468,12 @@ class WayfarerOverlay extends Overlay
 		final int nearSize;
 		final int farSize;
 
-		Frame(double heading, LocalPoint me, int rangeLocal, int scaleLocal, int centerX, int halfWidth,
+		Frame(double heading, LocalPoint me, int rangeLocal, int centerX, int halfWidth,
 			int nearY, int farY, int nearSize, int farSize)
 		{
 			this.heading = heading;
 			this.me = me;
 			this.rangeLocal = rangeLocal;
-			this.scaleLocal = scaleLocal;
 			this.centerX = centerX;
 			this.halfWidth = halfWidth;
 			this.nearY = nearY;
@@ -492,8 +485,8 @@ class WayfarerOverlay extends Overlay
 
 	/**
 	 * Draw order is deliberate, least urgent first: ground items (red),
-	 * non-attackable NPCs (yellow), other players (white), attackable NPCs
-	 * (orange) last — a threat marker is never buried under a crowd.
+	 * non-attackable NPCs (yellow), other players (white), friends (green),
+	 * attackable NPCs (orange) last — a threat marker is never buried under a crowd.
 	 *
 	 * Only NPCs the minimap itself would draw are marked. Some content
 	 * uses invisible NPCs to drive mechanics; the minimap hides those and
@@ -518,14 +511,7 @@ class WayfarerOverlay extends Overlay
 			return;
 		}
 		boolean bySize = config.distanceAsSize();
-		double rangeTiles = config.rangeFollowsZoom()
-			? CompassMath.zoomedRange(config.nearbyRange(), zoomIn(), ZOOM_MIN_RANGE_FRACTION, ZOOM_RANGE_FLOOR_TILES)
-			: config.nearbyRange();
-		// Zoom narrows only the cutoff. Height, size and fade scale against the
-		// full Range, so a player standing still keeps the same marker however
-		// you zoom -- zooming out used to make existing markers grow.
-		Frame frame = new Frame(heading, me, (int) Math.round(rangeTiles * LOCAL_TILE_SIZE),
-			config.nearbyRange() * LOCAL_TILE_SIZE, centerX, halfWidth,
+		Frame frame = new Frame(heading, me, config.nearbyRange() * LOCAL_TILE_SIZE, centerX, halfWidth,
 			markerRailY, config.distanceAsHeight() ? markerFarY : markerRailY,
 			bySize ? MARKER_NEAR_SIZE : MARKER_DOT_SIZE, bySize ? MARKER_FAR_SIZE : MARKER_DOT_SIZE);
 
@@ -600,22 +586,40 @@ class WayfarerOverlay extends Overlay
 				}
 			}
 		}
-		if (config.showPlayers() && !PvpAreas.hidesPlayers(
+		boolean showPlayers = config.showPlayers();
+		boolean showFriends = config.showFriends();
+		if ((showPlayers || showFriends) && !PvpAreas.hidesPlayers(
 			client.getVarbitValue(VarbitID.INSIDE_WILDERNESS) == 1,
 			client.getVarbitValue(VarbitID.PVP_AREA_CLIENT) == 1,
 			client.getWorldType()))
 		{
 			Color playerColor = config.playerColor();
+			Color friendColor = config.friendColor();
+			friends.clear();
 			for (WorldView view : views)
 			{
 				for (Player player : view.players())
 				{
-					if (player != null && player != local)
+					if (player == null || player == local)
 					{
-						drawMarker(graphics, frame, player, mainWorldLocation(player), playerColor);
+						continue;
+					}
+					Color color = PlayerMarkers.colorFor(player.isFriend(), showPlayers, showFriends, playerColor, friendColor);
+					if (color == friendColor)
+					{
+						friends.add(player);
+					}
+					else if (color != null)
+					{
+						drawMarker(graphics, frame, player, mainWorldLocation(player), color);
 					}
 				}
 			}
+			for (Player friend : friends)
+			{
+				drawMarker(graphics, frame, friend, mainWorldLocation(friend), friendColor);
+			}
+			friends.clear();
 		}
 		Color monsterColor = config.monsterColor();
 		for (NPC threat : threats)
@@ -758,7 +762,7 @@ class WayfarerOverlay extends Overlay
 			return;
 		}
 		long distSq = (long) dxEast * dxEast + (long) dyNorth * dyNorth;
-		if (distSq > (long) frame.scaleLocal * frame.scaleLocal)
+		if (distSq > (long) frame.rangeLocal * frame.rangeLocal)
 		{
 			return;
 		}
@@ -837,14 +841,16 @@ class WayfarerOverlay extends Overlay
 			return;
 		}
 
-		// Nearer reads stronger (230 alpha falling to 120 at the range cap),
-		// except the last few tiles, which go quiet (see nearFade). Times the
-		// strip's own edge fade and the user's chosen transparency.
+		// Solid at any distance: a see-through dot takes on the strip's colour
+		// (white went grey on Gielinor) and whatever dot lies under it (a
+		// friend's green went pale over a stranger's white). Distance is shown
+		// by height and size instead; a near-tile fade was tried and made close
+		// dots dull. Only the strip's ends and the fade-in lower it, times the
+		// colour's own alpha.
 		double dist = Math.sqrt((double) distSq);
-		double distFraction = dist / frame.scaleLocal;
-		double near = CompassMath.nearFade(dist / LOCAL_TILE_SIZE, NEAR_FADE_TILES, NEAR_FADE_FLOOR);
+		double distFraction = dist / frame.rangeLocal;
 		double appear = CompassMath.appearFade(clockSeconds - shown.born, MARKER_FADE_IN_SECONDS);
-		int alpha = (int) (edge * near * appear * (230 - 110 * distFraction) * color.getAlpha() / 255.0);
+		int alpha = (int) Math.round(edge * appear * color.getAlpha());
 
 		int x = frame.centerX + (int) Math.round(fraction * frame.halfWidth);
 		int y = CompassMath.byDistance(distFraction, frame.nearY, frame.farY);

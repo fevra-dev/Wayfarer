@@ -7,7 +7,7 @@ without the planned fresh `reviewer` pass on revision 2, so that review is still
 `c09f0e7..897874f`). Branch `theme-doc-tidy` (PR, comment-only) fixes the stale comments in
 `WayfarerOverlay` and `Palette`. 36 tests pass. Untracked `bin/` and `.serena/` predate this work.
 
-**Next:** (1) the owed reviewer pass over the themes merge, (2) the green friend-marker feature below.
+**Next:** (1) friend marker **done and confirmed in-game** by the operator ("all looks great", 2026-11-30); 39 tests pass. Friend green sampled from the minimap: `#00FF00` (control: a player dot in the same crop read `#FFFFFF`). Contrast vs `#20C020`: Gielinor 8.76 vs 4.94, Stone 5.69 vs 3.20, Wayfarer at 42% over light ground 2.57 vs 1.45, Scroll 1.55 vs 1.14 (white on Scroll is 1.91 too, so Scroll is weak for every marker) `[measured]`. PR for `friend-marker` opened next. **Operator in-game check 1 (2026-11-30):** markers were see-through (alpha 230 falling to 120 with distance), so white read grey on Gielinor (`#8C857C` measured) and a friend's green went pale over a stranger's white dot at the same spot (`#316F25` alone vs `#5E9E55`). Operator chose solid dots, fading only at the strip ends; the distance fade is gone. The near-tile fade (`nearFade`) was kept at first; **operator check 2** found close dots dull, so it was removed too. Dots are now solid apart from the strip-end and fade-in fades. Watch for close passers-by flicking across the strip, which is what it existed to quiet. *Range follows zoom* was removed at the operator's request (LESSONS 2026-11-30, friend markers). The flicker the near-fade quieted is already limited by the marker speed cap; nothing added, operator to report if it shows. No friend dot could be found in the minimap pixels of those screenshots, so the green is still unsampled. (2) the owed reviewer pass over the themes merge, (3) clan markers.
 
 **Done: themes (Wayfarer / Gielinor / Stone / Scroll). Merged; the notes below are history.**
 - The design is revision 2, at the end of `docs/superpowers/specs/2026-11-30-stone-theme-design.md`. The
@@ -31,10 +31,24 @@ without the planned fresh `reviewer` pass on revision 2, so that review is still
     the panel. Expected behaviour, not a bug.
   - Square + Scroll: the strip's square corners stick out past the rounded rollers. The operator
     accepted it as is.
-- **Queued feature (operator idea): a green marker for friends,** matching the minimap's green friend
-  dots. It needs its own toggle and colour (default green) and should take precedence over the
-  player marker. Check the RuneLite friend API (`Player.isFriend()` `[assumed]`). It only mirrors
-  what the minimap already shows, but re-read the AGENTS.md PvP rules before building it.
+- **In progress: friend marker, on branch `friend-marker` (decided with the operator 2026-11-30).**
+  `Player.isFriend()` exists in API 1.13.8 `[measured: javap]`.
+  1. A "Friends" checkbox (same control as Players), on by default, plus a "Friend colour" picker.
+     It works even with Players off, which gives a friends-only view.
+  2. The same Wilderness and PvP-world hiding as Players (`PvpAreas.hidesPlayers`).
+  3. A friend gets the friend colour instead of the player colour. Friends are drawn after players and
+     before monsters, so a threat is still never buried.
+  4. Default colour: the minimap's friend green. RuneLite's Minimap plugin has no default colours
+     (`friendColor()` etc. are abstract in `MinimapConfig`, so the game's own sprites are used
+     `[measured: javap, client 1.13.8]`), and the OSRS wiki gives no hex. So sample a screenshot
+     taken in-game, then check the colour on all four themes.
+  5. Make the colour-or-none choice a pure function, and write its test first.
+- **Queued after that: clan markers.** The operator thought clan was blue, but the OSRS wiki
+  (Minimap, "Markers" table) says: green = friend, **purple = chat-channel member, orange = clan
+  member, blue = same team cape**, white = player `[documented]`. The wiki's image filenames pair
+  purple/orange the other way round, so confirm in-game. **Show the operator before building:** clan
+  orange would clash with this plugin's monster marker (`SIGNAL_ORANGE`), which is chosen to stand
+  out as the threat colour. The API has `isClanMember()` and `isFriendsChatMember()`. Same PvP hiding.
 - Deferred minors from review 1: done on `theme-doc-tidy`. The `CompassTheme` Javadoc one no
   longer applied, because revision 2 rewrote that Javadoc.
 
