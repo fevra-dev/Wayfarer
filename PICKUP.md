@@ -16,10 +16,9 @@ colours; **Marker display** Range, Distance as height, Distance as size, Shrink 
 Marker size; **Map icons**. Positions and sections only, no key renames.
 
 **Next:**
-1. #20 and #21 are merged. **README reorder** on `readme-order`: one-line description (README,
-   hub properties, GitHub repo description all match), sections reordered (read the strip, what it
-   doesn't do, themes, settings, how it behaves). Merge once CI is green. The final Strip order (UI
-   size after Length) has not been seen in-game; it only moved positions.
+1. #20, #21 and #22 (README reorder) are merged. The one-line description must match in README,
+   `runelite-plugin.properties` and the GitHub repo description (`gh repo edit --description`).
+   The final Strip order (UI size after Length) has not been seen in-game; it only moved positions.
 2. **Clan, chat-channel and team-cape dots** not yet seen live; the operator will check with a clanmate.
 3. Not covered by a property yet (listed in `BugPropertiesTest`'s Javadoc): minimap-hidden check,
    crowd dedupe, "don't resize a placed strip". Each needs pulling out of the overlay first.

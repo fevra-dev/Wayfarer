@@ -1,6 +1,6 @@
 # Wayfarer Compass
 
-A compass along the top of the game view. It turns with your camera and points to what's nearby: players, NPCs, ground items, banks and shops.
+A compass along the top of the game view. It turns with your camera and points to nearby players, NPCs, ground items, banks and shops.
 
 ![Wayfarer Compass in game](docs/hero.jpg)
 
