@@ -2,12 +2,33 @@
 
 ## START HERE
 
-**State (2026-11-30, end):** PR #14 (themes) **merged** as `897874f`. The operator chose to merge
-without the planned fresh `reviewer` pass on revision 2, so that review is still owed (run it over
-`c09f0e7..897874f`). Branch `theme-doc-tidy` (PR, comment-only) fixes the stale comments in
-`WayfarerOverlay` and `Palette`. 36 tests pass. Untracked `bin/` and `.serena/` predate this work.
+**State (2026-11-30, late):** on branch `settings-copy` (from `main` at `38c5c9e`), not yet in a
+PR: shorter settings descriptions. Merged today: #14 themes (`897874f`), #16 friend
+markers (`d70e39d`), #17 clan/chat/team markers + minimap colours + dot shadow (`38c5c9e`). 40 tests
+pass. Untracked `bin/` and `.serena/` predate this work.
 
-**Next:** (1) friend marker **done and confirmed in-game** by the operator ("all looks great", 2026-11-30); 39 tests pass. Friend green sampled from the minimap: `#00FF00` (control: a player dot in the same crop read `#FFFFFF`). Contrast vs `#20C020`: Gielinor 8.76 vs 4.94, Stone 5.69 vs 3.20, Wayfarer at 42% over light ground 2.57 vs 1.45, Scroll 1.55 vs 1.14 (white on Scroll is 1.91 too, so Scroll is weak for every marker) `[measured]`. **PR #16 merged** as `d70e39d`. (2) **In progress: `clan-markers`** (built, 40 tests pass, awaiting in-game check): Clan (orange), Chat channel (purple) and Team cape (blue) groups; friend > clan > chat > team > player. **Monsters are now cyan `#00E0E0`** (operator, 2026-11-30): clan took orange and cyan is the widest free hue gap. Clan orange **`#FF8A00`**, read from `Minimap_clan_chat_marker.png`, which the operator saved by hand (both wikis 403 scripted downloads, and spoofing a browser was refused), a group switched off falls through to the next. Marker defaults switched to the minimap's own sprite colours, read from the wiki's PNGs (`?format=original`, the default URL serves lossy WebP): white `#FEFEFE`, red `#FE0C0C`, yellow `#FCFC02`, purple `#AA00BE`, team blue `#136EF7`; green `#00FF00` from the screenshot. Every dot now has the game's 1px `#000001` shadow underneath. **Watch:** purple and blue are weak on Stone (1.28, 1.71:1) and Gielinor (1.98, 2.64); orange monsters vs red items are now closer (L* 61 vs 53, was 61 vs 42) `[measured]`. The 2017 sprite named 'clan marker' is purple because friends chat was called clan chat then; today's clans draw orange `[documented, OSRS wiki]`. (3) the owed reviewer pass over the themes merge (`c09f0e7..897874f`).
+**Next:**
+1. **`settings-copy`:** settings descriptions cut to one plain sentence each (operator asked for
+   Rams-style hover text, starting with UI size and Theme). Needs an in-game look at the hover
+   text, then a PR.
+2. **Hitsplats and health bars draw over the strip** (details below). One line, `/scope` first.
+3. **Owed reviewer pass** over the themes merge (`c09f0e7..897874f`); the operator merged #14 without it.
+4. **Clan, chat-channel and team-cape dots** not yet seen live; the operator will check with a clanmate.
+
+**Friend-marker facts (merged).** Friend green `#00FF00` sampled from the minimap (control: a player
+dot in the same crop read `#FFFFFF`). Contrast vs the old `#20C020`: Gielinor 8.76 vs 4.94, Stone
+5.69 vs 3.20, Wayfarer at 42% over light ground 2.57 vs 1.45, Scroll 1.55 vs 1.14 `[measured]`.
+
+**Clan-marker facts (merged in #17).** Groups: friend > clan > chat > team > player; a group switched
+off falls through to the next. Defaults are the minimap's own sprite colours, read from the wiki's
+PNGs (`?format=original`; the default URL serves lossy WebP): white `#FEFEFE`, red `#FE0C0C`,
+yellow `#FCFC02`, purple `#AA00BE` (chat channel), team blue `#136EF7`, green `#00FF00`
+(screenshot), clan orange `#FF8A00` (`Minimap_clan_chat_marker.png`, saved by the operator because
+both wikis 403 scripted downloads and spoofing a browser was refused). The 2017 sprite named
+"clan marker" is purple because friends chat was called clan chat then `[documented, OSRS wiki]`.
+Monsters are cyan `#00E0E0` (operator's pick: clan took orange; cyan is the widest free hue).
+Every dot has the game's 1px `#000001` shadow, confirmed in a Scroll screenshot. **Watch:** purple
+and blue are weak on Stone (1.28, 1.71:1) and Gielinor (1.98, 2.64) `[measured]`.
 
 **Friend-marker history (merged, kept so it isn't re-derived).** Operator in-game check 1 (2026-11-30): markers were see-through (alpha 230 falling to 120 with distance), so white read grey on Gielinor (`#8C857C` measured) and a friend's green went pale over a stranger's white dot at the same spot (`#316F25` alone vs `#5E9E55`). Operator chose solid dots, fading only at the strip ends; the distance fade is gone. The near-tile fade (`nearFade`) was kept at first; **operator check 2** found close dots dull, so it was removed too. Dots are now solid apart from the strip-end and fade-in fades. Watch for close passers-by flicking across the strip, which is what it existed to quiet. *Range follows zoom* was removed at the operator's request (LESSONS 2026-11-30, friend markers). The flicker the near-fade quieted is already limited by the marker speed cap; nothing added, operator to report if it shows. The green was then sampled from a minimap crop the operator sent.
 
@@ -55,8 +76,6 @@ without the planned fresh `reviewer` pass on revision 2, so that review is still
   longer applied, because revision 2 rewrote that Javadoc.
 
 **Queued: hitsplats and health bars draw over the strip** (operator screenshot, Scroll theme, 2026-11-30: a goblin's blue hitsplat and a health bar sat on top of the icon row). Cause is ours: `WayfarerOverlay` uses `OverlayLayer.ABOVE_SCENE` (`WayfarerOverlay.java:202`, unchanged since the first commit). Candidate fix: `OverlayLayer.UNDER_WIDGETS`, which should draw after hitsplats and health bars but still under the minimap, chat and side panels `[assumed: from RuneLite's layer names, not tested]`. Check in-game: a hitsplat under the strip, the strip still under open interfaces (bank, chat), and that dragging and snapping still work. One-line change, so `/scope` then implement.
-
-**Clan markers in-game:** operator saw the strip on all four themes and approved it; clan, chat-channel and team-cape dots not yet seen live (no such players nearby). Operator will confirm with a clanmate later; not blocking the PR.
 
 **Follow-up (harness, not this repo):** `~/Apps/WORKFLOW/scripts/contrast-sweep.py` accepted
 `--from 40 --to 80` (meaning 4000-8000%) without refusing. It printed **negative** contrast ratios

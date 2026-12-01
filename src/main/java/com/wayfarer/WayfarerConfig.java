@@ -36,7 +36,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "length",
 		name = "Length",
-		description = "How long the strip is, shortest to longest: Dagger, Scimitar, Longsword, Godsword",
+		description = "Shortest to longest: Dagger, Scimitar, Longsword, Godsword",
 		position = 1,
 		section = stripSection
 	)
@@ -48,7 +48,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "centreOnGameView",
 		name = "Centre on game view",
-		description = "Pin the strip to the exact top centre of the game view. RuneLite's own top-centre snap centres on the area left of the minimap and inventory, which sits left of true centre. While on, the strip can't be dragged",
+		description = "Pin to the true top centre of the game view. Can't be dragged while on",
 		position = 2,
 		section = stripSection
 	)
@@ -62,7 +62,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "backgroundOpacity",
 		name = "Background opacity",
-		description = "How solid the strip behind the letters is. Over bright scenery such as fog, sand and pale stone, 54% or more keeps the letters clearest",
+		description = "How solid the strip is. 54% or more keeps letters clear over bright scenery",
 		position = 3,
 		section = stripSection
 	)
@@ -76,7 +76,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "uiSize",
 		name = "UI size",
-		description = "Scale the whole strip: letters, markers, icons and length together. Larger suits big or high-resolution screens. Length grows with it up to 125%; beyond that only letters, markers and icons grow. Where the minimap leaves too little room, the whole strip shrinks to fit",
+		description = "Size of the whole strip. Shrinks to fit beside the minimap",
 		position = 4,
 		section = stripSection
 	)
@@ -88,7 +88,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "theme",
 		name = "Theme",
-		description = "Wayfarer is the original, minimal look. Gielinor, Stone and Scroll follow the OSRS interface and are solid by default. Choosing a theme sets Background opacity to suit it (reopen this panel to see the new value); adjust it from there. Marker colours stay as you set them",
+		description = "Wayfarer is minimal; Gielinor, Stone and Scroll match the game. Sets Background opacity to suit (reopen this panel to see it)",
 		position = 5,
 		section = stripSection
 	)
@@ -99,7 +99,7 @@ public interface WayfarerConfig extends Config
 
 	@ConfigSection(
 		name = "Markers",
-		description = "Dots on the strip showing which way nearby players, NPCs and ground items are. Only what the minimap already shows is marked",
+		description = "Which way nearby things are. Only what the minimap shows; no players in the Wilderness or on PvP worlds",
 		position = 1
 	)
 	String markersSection = "markers";
@@ -107,7 +107,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "showPlayers",
 		name = "Players",
-		description = "Mark other players. Never in the Wilderness or on PvP worlds, where it would act as a PK warning",
+		description = "Other players. Hidden in the Wilderness and on PvP worlds",
 		position = 1,
 		section = markersSection
 	)
@@ -132,7 +132,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "showFriends",
 		name = "Friends",
-		description = "Mark players on your friends list. Works with Players off, for a friends-only view. Never in the Wilderness or on PvP worlds",
+		description = "Players on your friends list. Shown even with Players off",
 		position = 3,
 		section = markersSection
 	)
@@ -157,7 +157,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "showClan",
 		name = "Clan",
-		description = "Mark members of your clan. Works with Players off. Never in the Wilderness or on PvP worlds",
+		description = "Members of your clan. Shown even with Players off",
 		position = 5,
 		section = markersSection
 	)
@@ -182,7 +182,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "showChat",
 		name = "Chat channel",
-		description = "Mark members of the chat channel you're in. Works with Players off. Never in the Wilderness or on PvP worlds",
+		description = "Members of your chat channel. Shown even with Players off",
 		position = 7,
 		section = markersSection
 	)
@@ -207,7 +207,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "showTeam",
 		name = "Team cape",
-		description = "Mark players wearing the same team cape as you. Works with Players off. Never in the Wilderness or on PvP worlds",
+		description = "Players wearing your team cape. Shown even with Players off",
 		position = 9,
 		section = markersSection
 	)
@@ -232,7 +232,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "showMonsters",
 		name = "Monsters",
-		description = "Mark NPCs you can attack",
+		description = "NPCs you can attack",
 		position = 11,
 		section = markersSection
 	)
@@ -257,7 +257,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "showNpcs",
 		name = "Other NPCs",
-		description = "Mark NPCs you can't attack, such as bankers and shopkeepers",
+		description = "NPCs you can't attack, such as bankers",
 		position = 13,
 		section = markersSection
 	)
@@ -282,7 +282,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "showItems",
 		name = "Ground items",
-		description = "Mark tiles with items on the ground, such as drops. One marker per tile, like the minimap's red dot",
+		description = "Items on the ground. One dot per tile, like the minimap",
 		position = 15,
 		section = markersSection
 	)
@@ -308,7 +308,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "nearbyRange",
 		name = "Range",
-		description = "How far away, in tiles, something can be and still get a marker",
+		description = "How far away, in tiles, things get a marker",
 		position = 17,
 		section = markersSection
 	)
@@ -320,7 +320,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "distanceAsHeight",
 		name = "Distance as height",
-		description = "Raise markers the further away they are: close things sit at the bottom of the strip, things at the edge of range near the top",
+		description = "Draw markers higher the further away they are",
 		position = 18,
 		section = markersSection
 	)
@@ -332,7 +332,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "distanceAsSize",
 		name = "Distance as size",
-		description = "Shrink markers the further away they are: close things draw large, things at the edge of range small. Works together with distance as height",
+		description = "Draw markers smaller the further away they are",
 		position = 19,
 		section = markersSection
 	)
@@ -344,7 +344,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "shrinkWhenZoomedOut",
 		name = "Shrink when zoomed out",
-		description = "Like looking down from higher up: the further out your camera is zoomed, the smaller every marker draws",
+		description = "Draw markers smaller when the camera is zoomed out",
 		position = 20,
 		section = markersSection
 	)
@@ -358,7 +358,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "markerSize",
 		name = "Marker size",
-		description = "Size of the dots, on top of UI size. The strip grows taller to fit larger dots",
+		description = "Dot size, on top of UI size",
 		position = 21,
 		section = markersSection
 	)
@@ -369,7 +369,7 @@ public interface WayfarerConfig extends Config
 
 	@ConfigSection(
 		name = "Map icons",
-		description = "Minimap icons shown on the strip in their direction: the same icons your minimap draws",
+		description = "The minimap's icons, shown in their direction",
 		position = 2
 	)
 	String mapIconsSection = "mapIcons";
@@ -437,7 +437,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "showSkilling",
 		name = "Skilling",
-		description = "Anvils, furnaces, ranges, fishing spots, mining sites, farming patches and other skilling spots",
+		description = "Anvils, furnaces, fishing, mining and other skilling spots",
 		position = 5,
 		section = mapIconsSection
 	)
@@ -511,7 +511,7 @@ public interface WayfarerConfig extends Config
 	@ConfigItem(
 		keyName = "iconSize",
 		name = "Icon size",
-		description = "Size of the map icons, on top of UI size. The strip grows taller to fit larger icons",
+		description = "Icon size, on top of UI size",
 		position = 11,
 		section = mapIconsSection
 	)
