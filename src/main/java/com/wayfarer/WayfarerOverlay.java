@@ -150,6 +150,9 @@ class WayfarerOverlay extends Overlay
 
 	/** Reused per frame so attackable NPCs can be drawn last without a second NPC pass. */
 	private final List<NPC> threats = new ArrayList<>();
+
+	/** Reused per frame so friends draw after strangers, from the same player pass. */
+	private final List<Player> friends = new ArrayList<>();
 	/** Reused per frame: the main world view plus one per boat. */
 	private final List<WorldView> views = new ArrayList<>();
 	/**
@@ -227,7 +230,7 @@ class WayfarerOverlay extends Overlay
 		markerFarY = LABEL_BAND + (int) Math.round(MARKER_FAR_IN_LANE * markerScale);
 		double iconScale = config.iconSize() / 100.0;
 		iconSize = (int) Math.round(ICON_SIZE * iconScale);
-		int base = config.showPlayers() || config.showMonsters() || config.showNpcs() || config.showItems()
+		int base = config.showPlayers() || config.showFriends() || config.showMonsters() || config.showNpcs() || config.showItems()
 			? LABEL_BAND + (int) Math.round(MARKER_LANE * markerScale) : LABEL_BAND;
 		iconTopY = base + 1;
 		stripHeight = base + (anyIconGroupShown() ? (int) Math.round(ICON_LANE * iconScale) : 0);
@@ -492,8 +495,8 @@ class WayfarerOverlay extends Overlay
 
 	/**
 	 * Draw order is deliberate, least urgent first: ground items (red),
-	 * non-attackable NPCs (yellow), other players (white), attackable NPCs
-	 * (orange) last — a threat marker is never buried under a crowd.
+	 * non-attackable NPCs (yellow), other players (white), friends (green),
+	 * attackable NPCs (orange) last — a threat marker is never buried under a crowd.
 	 *
 	 * Only NPCs the minimap itself would draw are marked. Some content
 	 * uses invisible NPCs to drive mechanics; the minimap hides those and
@@ -600,22 +603,40 @@ class WayfarerOverlay extends Overlay
 				}
 			}
 		}
-		if (config.showPlayers() && !PvpAreas.hidesPlayers(
+		boolean showPlayers = config.showPlayers();
+		boolean showFriends = config.showFriends();
+		if ((showPlayers || showFriends) && !PvpAreas.hidesPlayers(
 			client.getVarbitValue(VarbitID.INSIDE_WILDERNESS) == 1,
 			client.getVarbitValue(VarbitID.PVP_AREA_CLIENT) == 1,
 			client.getWorldType()))
 		{
 			Color playerColor = config.playerColor();
+			Color friendColor = config.friendColor();
+			friends.clear();
 			for (WorldView view : views)
 			{
 				for (Player player : view.players())
 				{
-					if (player != null && player != local)
+					if (player == null || player == local)
 					{
-						drawMarker(graphics, frame, player, mainWorldLocation(player), playerColor);
+						continue;
+					}
+					Color color = PlayerMarkers.colorFor(player.isFriend(), showPlayers, showFriends, playerColor, friendColor);
+					if (color == friendColor)
+					{
+						friends.add(player);
+					}
+					else if (color != null)
+					{
+						drawMarker(graphics, frame, player, mainWorldLocation(player), color);
 					}
 				}
 			}
+			for (Player friend : friends)
+			{
+				drawMarker(graphics, frame, friend, mainWorldLocation(friend), friendColor);
+			}
+			friends.clear();
 		}
 		Color monsterColor = config.monsterColor();
 		for (NPC threat : threats)

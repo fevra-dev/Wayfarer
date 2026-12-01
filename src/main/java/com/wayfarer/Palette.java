@@ -56,6 +56,15 @@ final class Palette
 	static final Color SNOW_WHITE = new Color(0xF5, 0xF2, 0xED);
 
 	/**
+	 * Marker for players on your friends list: green, as the minimap draws
+	 * friends. RuneLite keeps the game's own dot images and the wiki gives
+	 * no hex, so this must be sampled from an in-game screenshot.
+	 * ponytail: provisional value [assumed], replace with the sampled
+	 * minimap friend green once the operator supplies a screenshot.
+	 */
+	static final Color FRIEND_GREEN = new Color(0x20, 0xC0, 0x20);
+
+	/**
 	 * Marker for non-attackable NPCs. Braun result yellow, kept clearly
 	 * yellower than AMBER so the pointing accent stays unique.
 	 */

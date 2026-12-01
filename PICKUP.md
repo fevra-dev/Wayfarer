@@ -7,7 +7,7 @@ without the planned fresh `reviewer` pass on revision 2, so that review is still
 `c09f0e7..897874f`). Branch `theme-doc-tidy` (PR, comment-only) fixes the stale comments in
 `WayfarerOverlay` and `Palette`. 36 tests pass. Untracked `bin/` and `.serena/` predate this work.
 
-**Next:** (1) finish the friend marker (branch `friend-marker`, below), (2) the owed reviewer pass over the themes merge, (3) clan markers.
+**Next:** (1) friend marker is **built** on `friend-marker` (41 tests pass); waiting on the operator's in-game check and a screenshot to sample the real minimap friend green (`Palette.FRIEND_GREEN` is a provisional `#20C020`, tagged `ponytail`). Then contrast-check that colour on all four themes and open the PR. (2) the owed reviewer pass over the themes merge, (3) clan markers.
 
 **Done: themes (Wayfarer / Gielinor / Stone / Scroll). Merged; the notes below are history.**
 - The design is revision 2, at the end of `docs/superpowers/specs/2026-11-30-stone-theme-design.md`. The
