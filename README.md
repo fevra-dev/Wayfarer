@@ -17,13 +17,14 @@ what's around you and which way it is.
 |---|---|
 | White | Another player |
 | Green | A player on your friends list |
-| Purple | A member of your clan or your chat channel |
+| Orange | A member of your clan |
+| Purple | A member of the chat channel you're in |
 | Blue | A player wearing the same team cape as you |
-| Orange | An NPC you can attack (the one colour the minimap doesn't have) |
+| Cyan | An NPC you can attack (the minimap draws every NPC yellow; cyan is the one colour it doesn't use) |
 | Yellow | Any other NPC |
 | Red | Items on the ground, such as drops (one dot per tile, like the minimap) |
 
-A player in more than one group shows as the closest: friend, then clan, then team cape.
+A player in more than one group shows as the closest: friend, then clan, then chat channel, then team cape.
 
 **Map icons**, in the bottom row: the same bank, altar and shop icons your minimap draws, pointing the
 way to each one.
@@ -70,7 +71,7 @@ Only things that already appear on your minimap are marked.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Players, Friends, Clan, Team cape, Monsters, Other NPCs, Ground items | On | Each kind of dot has its own switch and colour picker (with transparency). Friends, Clan and Team cape work with Players off; switch one off and those players show as the next group they belong to |
+| Players, Friends, Clan, Chat channel, Team cape, Monsters, Other NPCs, Ground items | On | Each kind of dot has its own switch and colour picker (with transparency). Friends, Clan, Chat channel and Team cape work with Players off; switch one off and those players show as the next group they belong to |
 | Range | 30 tiles | How far away something can be and still get a dot (4 to 50) |
 | Distance as height | On | Distant dots sit higher in their row |
 | Distance as size | Off | Distant dots draw smaller |

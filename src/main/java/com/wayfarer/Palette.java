@@ -20,7 +20,7 @@ import java.awt.Color;
  * - Surfaces are warm black, never pure black or cool gray.
  * - Marker colours copy the minimap's own dots (the MINIMAP_ colours),
  *   so the strip reads like the minimap. Monsters are the one exception:
- *   the game draws every NPC yellow, and SIGNAL_ORANGE marks the ones you
+ *   the game draws every NPC yellow, and MONSTER_CYAN marks the ones you
  *   can attack. These are defaults; players can recolour any marker.
  */
 final class Palette
@@ -39,11 +39,12 @@ final class Palette
 
 	/**
 	 * Marker for attackable NPCs (combat level &gt; 0). Our own colour, since
-	 * the minimap draws every NPC yellow. Signal orange: the warning colour,
-	 * one step short of alarm red, and far enough round the hue wheel from
-	 * AMBER (~22 vs ~38 degrees) that the pointing accent stays unique.
+	 * the minimap draws every NPC yellow. Cyan because every warm hue is
+	 * taken by a minimap dot (red items, orange clan, yellow NPCs) and cyan
+	 * is the widest free gap, between friend green and team blue. Chosen by
+	 * the operator 2026-11-30: 7.3:1 on Gielinor, 4.7:1 on Stone.
 	 */
-	static final Color SIGNAL_ORANGE = new Color(0xE8, 0x70, 0x2A);
+	static final Color MONSTER_CYAN = new Color(0x00, 0xE0, 0xE0);
 
 	// The minimap's own dot colours. Each game dot is a 4x4 sprite shaded
 	// like a lit ball over a 1px black shadow; these are its lit face, read
@@ -62,12 +63,18 @@ final class Palette
 	static final Color MINIMAP_GREEN = new Color(0x00, 0xFF, 0x00);
 
 	/**
-	 * Chat-channel members, and here clan members too. The sprite is named
-	 * "clan marker" because it predates 2021, when the friends chat was still
-	 * called clan chat. The minimap now draws clan members orange
-	 * [documented, OSRS wiki], which would read as a monster here.
+	 * Chat-channel members. The wiki's sprite for this is named "clan marker"
+	 * because it predates 2021, when the friends chat was still called clan
+	 * chat. Sprite face #AA00BE.
 	 */
 	static final Color MINIMAP_PURPLE = new Color(0xAA, 0x00, 0xBE);
+
+	/**
+	 * Clan members (the wiki's Minimap_clan_chat_marker.png, labelled orange).
+	 * ponytail: placeholder [assumed]; the wiki refuses scripted downloads,
+	 * so replace with the sprite's face colour once the operator saves it.
+	 */
+	static final Color MINIMAP_ORANGE = new Color(0xFF, 0x80, 0x00);
 
 	/** Players wearing your team cape. Sprite face #136EF7. */
 	static final Color MINIMAP_BLUE = new Color(0x13, 0x6E, 0xF7);

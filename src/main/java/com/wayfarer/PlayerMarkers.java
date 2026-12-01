@@ -14,7 +14,7 @@ final class PlayerMarkers
 	/** In draw order, least specific first: a friend is drawn over a stranger. */
 	enum Kind
 	{
-		PLAYER, TEAM, CLAN, FRIEND
+		PLAYER, TEAM, CHAT, CLAN, FRIEND
 	}
 
 	private PlayerMarkers()
@@ -22,11 +22,12 @@ final class PlayerMarkers
 	}
 
 	/**
-	 * @param clan in your clan or your chat channel
+	 * @param clan in your clan
+	 * @param chat in the chat channel you're in
 	 * @param sameTeam wearing the same team cape as you (see sameTeam)
 	 * @return the group to draw them as, or null for no marker
 	 */
-	static Kind kindOf(boolean friend, boolean clan, boolean sameTeam, Set<Kind> shown)
+	static Kind kindOf(boolean friend, boolean clan, boolean chat, boolean sameTeam, Set<Kind> shown)
 	{
 		if (friend && shown.contains(Kind.FRIEND))
 		{
@@ -35,6 +36,10 @@ final class PlayerMarkers
 		if (clan && shown.contains(Kind.CLAN))
 		{
 			return Kind.CLAN;
+		}
+		if (chat && shown.contains(Kind.CHAT))
+		{
+			return Kind.CHAT;
 		}
 		if (sameTeam && shown.contains(Kind.TEAM))
 		{

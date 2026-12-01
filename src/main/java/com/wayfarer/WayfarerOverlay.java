@@ -226,7 +226,7 @@ class WayfarerOverlay extends Overlay
 		markerFarY = LABEL_BAND + (int) Math.round(MARKER_FAR_IN_LANE * markerScale);
 		double iconScale = config.iconSize() / 100.0;
 		iconSize = (int) Math.round(ICON_SIZE * iconScale);
-		int base = config.showPlayers() || config.showFriends() || config.showClan() || config.showTeam() || config.showMonsters() || config.showNpcs() || config.showItems()
+		int base = config.showPlayers() || config.showFriends() || config.showClan() || config.showChat() || config.showTeam() || config.showMonsters() || config.showNpcs() || config.showItems()
 			? LABEL_BAND + (int) Math.round(MARKER_LANE * markerScale) : LABEL_BAND;
 		iconTopY = base + 1;
 		stripHeight = base + (anyIconGroupShown() ? (int) Math.round(ICON_LANE * iconScale) : 0);
@@ -489,8 +489,8 @@ class WayfarerOverlay extends Overlay
 	/**
 	 * Draw order is deliberate, least urgent first: ground items (red),
 	 * non-attackable NPCs (yellow), other players (white), team capes (blue),
-	 * clan and chat channel (purple), friends (green),
-	 * attackable NPCs (orange) last — a threat marker is never buried under a crowd.
+	 * chat channel (purple), clan (orange), friends (green),
+	 * attackable NPCs (cyan) last — a threat marker is never buried under a crowd.
 	 *
 	 * Only NPCs the minimap itself would draw are marked. Some content
 	 * uses invisible NPCs to drive mechanics; the minimap hides those and
@@ -593,6 +593,7 @@ class WayfarerOverlay extends Overlay
 		shownKinds.clear();
 		addIf(shownKinds, config.showPlayers(), PlayerMarkers.Kind.PLAYER);
 		addIf(shownKinds, config.showTeam(), PlayerMarkers.Kind.TEAM);
+		addIf(shownKinds, config.showChat(), PlayerMarkers.Kind.CHAT);
 		addIf(shownKinds, config.showClan(), PlayerMarkers.Kind.CLAN);
 		addIf(shownKinds, config.showFriends(), PlayerMarkers.Kind.FRIEND);
 		if (!shownKinds.isEmpty() && !PvpAreas.hidesPlayers(
@@ -610,7 +611,7 @@ class WayfarerOverlay extends Overlay
 						continue;
 					}
 					PlayerMarkers.Kind kind = PlayerMarkers.kindOf(player.isFriend(),
-						player.isClanMember() || player.isFriendsChatMember(),
+						player.isClanMember(), player.isFriendsChatMember(),
 						PlayerMarkers.sameTeam(myTeam, player.getTeam()), shownKinds);
 					if (kind != null)
 					{
@@ -704,6 +705,8 @@ class WayfarerOverlay extends Overlay
 				return config.friendColor();
 			case CLAN:
 				return config.clanColor();
+			case CHAT:
+				return config.chatColor();
 			case TEAM:
 				return config.teamColor();
 			default:
