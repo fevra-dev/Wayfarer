@@ -5,6 +5,66 @@ explained in the glossary at the bottom.
 
 ---
 
+## 2026-11-30 — Review fixes, and every old bug as a property test
+
+**Bottom line:** checking each old fix against *every* input, not the one that was seen, found three
+new bugs in an hour. All three were tiny, and none would have been found by looking.
+
+### 1. Test the whole range, not the case you saw
+
+- **What changed:** every bug fixed so far became a *property test*: a rule checked against every
+  setting value (they are whole percents, so there are only 151 of each), or a stated grid where the
+  input is a real number. The ledger is `BugPropertiesTest`; things the code assumed without saying
+  are in `InvariantsTest`.
+- **What it found:**
+
+| Bug | How big | Cause |
+|---|---|---|
+| UI size sometimes didn't make the strip longer | 1px, in 45,701 of 1,216,304 cases | `width * scale / scale` came out one short (lesson 3) |
+| A near dot's shadow sat 1px under the strip | Marker size 50-54% with Distance as size: 3,944 cases | the lane was sized for the dot, not the dot plus its shadow |
+| A bearing came out as 360 instead of 0 | one value a hair below 360 | rounding; can't happen with real tile positions, fixed anyway |
+
+- **When a property fails, measure before fixing.** The dot failure first read as "dots cover map
+  icons again", the bug from 9e55514. Counting showed zero dots touching an icon. The real problem was
+  smaller and different: a shadow past the strip's edge.
+
+### 2. A fix can quietly undo an older fix
+
+- **What happened:** the first fix for the shadow moved a dot up by its size. With *Shrink when zoomed
+  out* on, size follows zoom, so zoom now moved dots. That was the exact bug 01f0de6 fixed.
+- **What caught it:** the older fix had just become a property test, and it failed.
+- **Fix:** move the dot by its *largest* size, which doesn't change with zoom.
+- **Lesson:** a fix without a test is a fix the next change can undo without anyone knowing.
+
+### 3. In floating point, `x * s / s` is not `x`
+
+- Multiplying by a number and dividing by it again can land a hair under the original. Cutting off
+  the fraction (`(int)`) then drops a whole pixel. If the answer should be exactly `x`, return `x`.
+
+### 4. "A setting changed" doesn't mean the player changed it
+
+- **What happened:** picking a theme reset the opacity slider. Switching RuneLite *profile* also sends
+  "theme changed", with the new profile already loaded, so the plugin overwrote that profile's opacity.
+  RuneLite only announces the profile switch afterwards, so the plugin can't tell the two apart.
+- **Fix:** the slider moves only if it's still at the old theme's default, meaning the player never
+  touched it. That rule works whoever made the change.
+- **Found by:** a fresh reviewer reading RuneLite's own source, not by testing in-game.
+
+### 5. A test can pass with the feature broken
+
+- The old border test checked one point on the top edge. Squares with **no side borders** passed it.
+  The new test measures each border's thickness on every edge.
+- **How to tell:** break the code on purpose (a *mutation*) and run the test. 13 mutations were run
+  for the new tests; all now fail. Two survived the first time, and each one survived for a reason:
+  - **"Icon size does nothing" passed.** The test only checked that height never *shrinks*. It now
+    also checks that 200% is taller than 50%.
+  - **Moving dots into the icon lane passed.** The new shadow fix pulls any dot back into its lane,
+    whatever the code above it does. Breaking the fix as well made the test fail.
+- **When a mutation survives, find out why before calling the test useless.** "The test is weak" and
+  "something else now guarantees it" look the same from outside.
+
+---
+
 ## 2026-11-30 — Friend markers: see-through dots, and a setting nobody could see
 
 **Bottom line:** the dots were faded on purpose in three ways, and in-game screenshots showed every
@@ -157,8 +217,9 @@ sound.
 
 | Idea | Why |
 |---|---|
-| A test that every size setting changes the output at every step of its slider | Catches lesson 4's dead zone in any future setting |
-| A test that every preset in a list stays distinct across window sizes | Catches lesson 1 for any future preset list |
+| A test that every size setting changes the output at every step of its slider | Partly done 2026-11-30: UI size (`uiSizeAlwaysGrowsAStripThatFits`) and lane sizes (200% > 50%). Not yet every step for Marker and Icon size |
+| A test that every preset in a list stays distinct across window sizes | Done 2026-11-30: `withRoomToSpareEachLengthIsLongerThanTheLast`, every view to 4000px and every UI size |
+| Pull the minimap-hidden check, crowd dedupe and "don't resize a placed strip" out of the overlay | So they can get property tests too; listed in `BugPropertiesTest` as not yet covered |
 
 ---
 
@@ -176,3 +237,9 @@ sound.
 | javap | A tool that comes with Java and lists what a compiled class contains, so you can check what a library does without its source code |
 | Alpha | How solid a colour is drawn, from 0 (invisible) to 255 (solid). Anything in between mixes with what is behind it |
 | Reflection | A Java feature that lets code reach into another class's private parts at run time. RuneLite forbids it in hub plugins |
+| Property test | A test that checks a rule ("the strip never gets shorter") against every input in a range, not one example |
+| Invariant | Something that must always be true, like "a bearing is between 0 and 360" |
+| Counterexample | One input that breaks a rule. Finding one proves the rule wrong; not finding one over a whole finite range proves it right for that range |
+| Mutation | Breaking the code on purpose to check that a test notices. If the test still passes, it isn't testing what it claims |
+| Floating point | How computers store numbers with fractions. Most fractions are stored slightly off, so maths on them can land a hair away from the exact answer |
+| Profile | A saved set of RuneLite settings. Switching profile swaps every setting at once |
