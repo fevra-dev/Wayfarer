@@ -2,25 +2,24 @@
 
 ## START HERE
 
-**State (2026-11-30, night):** `main` at `deb9d7a`. Two branches await a push and PR (the git hook
-blocks the agent from pushing; the operator runs `! git push ...`):
-- `settings-order` (worktree `../Wayfarer-settings-order`, `e00f82c`): Theme / Background opacity /
-  UI size at the top of Strip; new **Marker display** section. Positions and sections only, no key
-  renames. **Operator: "love the settings order".** Saved values carrying over not yet confirmed.
-- `theme-review-fixes` (from `main`, 6 commits to `5fc22c7`): the themes review fixes, then
-  `BugPropertiesTest` (every past bug as a property), then `InvariantsTest` (11 implicit invariants,
-  each marked proof or sampled), then LESSONS. **67 tests.** Three new bugs found and fixed on the
-  way: UI size stalling by 1px (float truncation), a dot shadow 1px under the strip, and a bearing
-  of 360.0. Every new property was checked by mutation (13, all fail).
+**State (2026-11-30, late night):** `main` at `deb9d7a`. **PR #20** (`theme-review-fixes`, head
+`beb31ab`, pushed) holds everything from tonight: the themes review fixes, `BugPropertiesTest`,
+`InvariantsTest`, LESSONS, the settings order (merged in from `settings-order`), the full Scroll
+rollers restored, and the README theme gallery. 67 tests. **Operator in-game check 2026-11-30:
+"all looks good overall"** (screenshots of all four themes became the README images).
+**PR #21** (`settings-order`) is superseded by #20 (which has its commits plus the later order
+tweak): close it unmerged. Its worktree `../Wayfarer-settings-order` can then be removed.
+
+Settings order, final (operator-approved): **Strip** Theme, Background opacity, Shape, Length,
+UI size, Centre on game view (look, form, size, placement); **Markers** the eight types with
+colours; **Marker display** Range, Distance as height, Distance as size, Shrink when zoomed out,
+Marker size; **Map icons**. Positions and sections only, no key renames.
 
 **Next:**
-1. Push both branches and open PRs. They touch different code (`WayfarerConfig` only on
-   `settings-order`), so either can merge first.
-2. In-game check for `theme-review-fixes`: Scroll rollers on Pill and Pointed follow the shape;
-   picking a theme with an untouched slider still moves it; a tuned slider stays; Marker size 50%
-   with Distance as size looks right. Nothing else should look different.
-3. **Clan, chat-channel and team-cape dots** not yet seen live; the operator will check with a clanmate.
-4. Not covered by a property yet (listed in `BugPropertiesTest`'s Javadoc): minimap-hidden check,
+1. Merge #20 once CI is green; close #21. The final Strip order (UI size after Length) has not
+   been seen in-game; it only moved positions.
+2. **Clan, chat-channel and team-cape dots** not yet seen live; the operator will check with a clanmate.
+3. Not covered by a property yet (listed in `BugPropertiesTest`'s Javadoc): minimap-hidden check,
    crowd dedupe, "don't resize a placed strip". Each needs pulling out of the overlay first.
 
 **Themes review (done, 2026-11-30).** Reviewer pass over `c09f0e7..897874f`; one real bug: a
