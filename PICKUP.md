@@ -2,16 +2,18 @@
 
 ## START HERE
 
-**State (2026-11-30, late):** on branch `settings-copy` (from `main` at `38c5c9e`), not yet in a
-PR: shorter settings descriptions. Merged today: #14 themes (`897874f`), #16 friend
-markers (`d70e39d`), #17 clan/chat/team markers + minimap colours + dot shadow (`38c5c9e`). 40 tests
+**State (2026-11-30, late):** on branch `strip-over-hitsplats` (from `main` at `ba733e0`), not yet
+in a PR. Merged today: #14 themes (`897874f`), #16 friend markers (`d70e39d`), #17 clan/chat/team
+markers + minimap colours + dot shadow (`38c5c9e`), #18 settings descriptions (`ba733e0`). 40 tests
 pass. Untracked `bin/` and `.serena/` predate this work.
 
 **Next:**
-1. **`settings-copy`:** settings descriptions cut to one plain sentence each (operator asked for
-   Rams-style hover text, starting with UI size and Theme). Needs an in-game look at the hover
-   text, then a PR.
-2. **Hitsplats and health bars draw over the strip** (details below). One line, `/scope` first.
+1. **`strip-over-hitsplats`:** overlay layer `ABOVE_SCENE` to `UNDER_WIDGETS`. RuneLite paints
+   `UNDER_WIDGETS` from `Hooks.drawAboveOverheads()` and `ABOVE_SCENE` from `drawScene()`, so the
+   strip now draws after hitsplats and health bars `[measured: javap, client 1.13.8]`. **Operator
+   in-game check 2026-11-30: passed.** Strip over a health bar (Scroll, centred, 105%), and the bank
+   still covers the strip. Drag and snap with centring off was not separately reported. In a PR.
+2. (settings-copy: merged as #18.)
 3. **Owed reviewer pass** over the themes merge (`c09f0e7..897874f`); the operator merged #14 without it.
 4. **Clan, chat-channel and team-cape dots** not yet seen live; the operator will check with a clanmate.
 
@@ -79,7 +81,7 @@ and blue are weak on Stone (1.28, 1.71:1) and Gielinor (1.98, 2.64) `[measured]`
 - Deferred minors from review 1: done on `theme-doc-tidy`. The `CompassTheme` Javadoc one no
   longer applied, because revision 2 rewrote that Javadoc.
 
-**Queued: hitsplats and health bars draw over the strip** (operator screenshot, Scroll theme, 2026-11-30: a goblin's blue hitsplat and a health bar sat on top of the icon row). Cause is ours: `WayfarerOverlay` uses `OverlayLayer.ABOVE_SCENE` (`WayfarerOverlay.java:202`, unchanged since the first commit). Candidate fix: `OverlayLayer.UNDER_WIDGETS`, which should draw after hitsplats and health bars but still under the minimap, chat and side panels `[assumed: from RuneLite's layer names, not tested]`. Check in-game: a hitsplat under the strip, the strip still under open interfaces (bank, chat), and that dragging and snapping still work. One-line change, so `/scope` then implement.
+**Fixed (strip-over-hitsplats): hitsplats and health bars drew over the strip** (operator screenshot, Scroll theme, 2026-11-30: a goblin's blue hitsplat and a health bar sat on top of the icon row). Cause is ours: `WayfarerOverlay` uses `OverlayLayer.ABOVE_SCENE` (`WayfarerOverlay.java:202`, unchanged since the first commit). Candidate fix: `OverlayLayer.UNDER_WIDGETS`, which should draw after hitsplats and health bars but still under the minimap, chat and side panels `[assumed: from RuneLite's layer names, not tested]`. Check in-game: a hitsplat under the strip, the strip still under open interfaces (bank, chat), and that dragging and snapping still work. One-line change, so `/scope` then implement.
 
 **Follow-up (harness, not this repo):** `~/Apps/WORKFLOW/scripts/contrast-sweep.py` accepted
 `--from 40 --to 80` (meaning 4000-8000%) without refusing. It printed **negative** contrast ratios

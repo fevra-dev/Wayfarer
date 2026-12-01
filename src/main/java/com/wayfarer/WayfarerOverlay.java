@@ -199,7 +199,7 @@ class WayfarerOverlay extends Overlay
 		this.groundItems = groundItems;
 		this.mapIcons = mapIcons;
 		setPosition(OverlayPosition.TOP_CENTER);
-		setLayer(OverlayLayer.ABOVE_SCENE);
+		setLayer(OverlayLayer.UNDER_WIDGETS);
 	}
 
 	/** Snap/drag as a normal overlay, or pinned to the true top centre of the game view. */
