@@ -2,21 +2,26 @@
 
 ## START HERE
 
-**State (2026-11-30, night):** `main` at `deb9d7a` (#19 strip over hitsplats, merged). Two
-branches await PRs, and pushing is the operator's (the git hook blocks the agent):
+**State (2026-11-30, night):** `main` at `deb9d7a`. Two branches await a push and PR (the git hook
+blocks the agent from pushing; the operator runs `! git push ...`):
 - `settings-order` (worktree `../Wayfarer-settings-order`, `e00f82c`): Theme / Background opacity /
   UI size at the top of Strip; new **Marker display** section. Positions and sections only, no key
-  renames. **Operator: "love the settings order".** Still to confirm saved values carried over.
-- `theme-review-fixes` (`10626f5`, from `main`): every finding of the themes review fixed. 45 tests.
-  Needs an in-game look: Scroll rollers on Pill and Pointed now follow the shape; switching theme
-  with an untouched slider still moves it; a tuned slider now stays.
+  renames. **Operator: "love the settings order".** Saved values carrying over not yet confirmed.
+- `theme-review-fixes` (from `main`, 6 commits to `5fc22c7`): the themes review fixes, then
+  `BugPropertiesTest` (every past bug as a property), then `InvariantsTest` (11 implicit invariants,
+  each marked proof or sampled), then LESSONS. **67 tests.** Three new bugs found and fixed on the
+  way: UI size stalling by 1px (float truncation), a dot shadow 1px under the strip, and a bearing
+  of 360.0. Every new property was checked by mutation (13, all fail).
 
 **Next:**
-1. **Property tests for every bug ever fixed** (operator asked 2026-11-30), then **find the implicit
-   invariants and prove them or find counterexamples**. No new dependency (ADR-0001): exhaustive
-   loops over the finite setting ranges are proofs for that range; say which claims are sampled.
-2. Push both branches and open PRs; in-game checks above.
+1. Push both branches and open PRs. They touch different code (`WayfarerConfig` only on
+   `settings-order`), so either can merge first.
+2. In-game check for `theme-review-fixes`: Scroll rollers on Pill and Pointed follow the shape;
+   picking a theme with an untouched slider still moves it; a tuned slider stays; Marker size 50%
+   with Distance as size looks right. Nothing else should look different.
 3. **Clan, chat-channel and team-cape dots** not yet seen live; the operator will check with a clanmate.
+4. Not covered by a property yet (listed in `BugPropertiesTest`'s Javadoc): minimap-hidden check,
+   crowd dedupe, "don't resize a placed strip". Each needs pulling out of the overlay first.
 
 **Themes review (done, 2026-11-30).** Reviewer pass over `c09f0e7..897874f`; one real bug: a
 RuneLite profile switch overwrote Background opacity, because `ConfigManager.switchProfile` loads
