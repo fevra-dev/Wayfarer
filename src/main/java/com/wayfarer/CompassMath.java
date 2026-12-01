@@ -100,7 +100,14 @@ final class CompassMath
 		double cap = maxDegreesPerSecond * dtSeconds;
 		step = Math.max(-cap, Math.min(cap, step));
 		double result = (shown + step) % 360.0;
-		return result < 0 ? result + 360.0 : result;
+		if (result < 0)
+		{
+			result += 360.0;
+		}
+		// A step a hair below zero wraps to 360 - tiny, which rounds to 360.0
+		// itself: shown 0, target 359.9999999999999 returned 360.0
+		// (InvariantsTest, 2026-11-30). 360 is north, so return 0.
+		return result >= 360.0 ? 0.0 : result;
 	}
 
 	/**

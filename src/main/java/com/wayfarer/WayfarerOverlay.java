@@ -331,6 +331,18 @@ class WayfarerOverlay extends Overlay
 		return new int[]{y, size, alpha};
 	}
 
+	/**
+	 * Same-colour markers within DEDUPE_PX of each other share this key, so a
+	 * crowd draws one dot. x/3, y/3 and the RGB sit in separate bit ranges,
+	 * which keeps keys distinct while x and y are non-negative (they are:
+	 * positions inside the strip). Alpha is ignored, so two colours that
+	 * differ only in alpha count as one.
+	 */
+	static long dedupeCell(int x, int y, int rgb)
+	{
+		return ((long) (x / DEDUPE_PX) << 40) | ((long) (y / DEDUPE_PX) << 24) | (rgb & 0xFFFFFFL);
+	}
+
 	/** Draws the strip at UI size, leaving the graphics transform as it found it. */
 	private void drawScaled(Graphics2D graphics, int stripWidth, double scale)
 	{
@@ -914,8 +926,7 @@ class WayfarerOverlay extends Overlay
 		int alpha = look[2];
 
 		int x = frame.centerX + (int) Math.round(fraction * frame.halfWidth);
-		long cell = ((long) (x / DEDUPE_PX) << 40) | ((long) (y / DEDUPE_PX) << 24) | (color.getRGB() & 0xFFFFFFL);
-		if (!occupied.add(cell))
+		if (!occupied.add(dedupeCell(x, y, color.getRGB())))
 		{
 			return;
 		}
