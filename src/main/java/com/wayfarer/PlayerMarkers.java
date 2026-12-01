@@ -1,26 +1,51 @@
 package com.wayfarer;
 
-import java.awt.Color;
+import java.util.Set;
 
 /**
- * Which colour another player's marker gets, if any. Friends have their own
- * toggle, so turning Players off and Friends on gives a friends-only view;
- * turning Friends off draws a friend as an ordinary player rather than
- * hiding them. PvP hiding is decided before this (PvpAreas) and covers both.
+ * Which group another player's marker belongs to, if any. Each group has its
+ * own toggle. A player in a group that is switched off falls through to the
+ * next group they belong to, ending at Players; so Players off with Friends on
+ * gives a friends-only view, and Friends off draws a friend as whatever else
+ * they are. PvP hiding is decided before this (PvpAreas) and covers every group.
  */
 final class PlayerMarkers
 {
+	/** In draw order, least specific first: a friend is drawn over a stranger. */
+	enum Kind
+	{
+		PLAYER, TEAM, CLAN, FRIEND
+	}
+
 	private PlayerMarkers()
 	{
 	}
 
-	/** @return the marker colour, or null for no marker */
-	static Color colorFor(boolean friend, boolean showPlayers, boolean showFriends, Color playerColor, Color friendColor)
+	/**
+	 * @param clan in your clan or your chat channel
+	 * @param sameTeam wearing the same team cape as you (see sameTeam)
+	 * @return the group to draw them as, or null for no marker
+	 */
+	static Kind kindOf(boolean friend, boolean clan, boolean sameTeam, Set<Kind> shown)
 	{
-		if (friend && showFriends)
+		if (friend && shown.contains(Kind.FRIEND))
 		{
-			return friendColor;
+			return Kind.FRIEND;
 		}
-		return showPlayers ? playerColor : null;
+		if (clan && shown.contains(Kind.CLAN))
+		{
+			return Kind.CLAN;
+		}
+		if (sameTeam && shown.contains(Kind.TEAM))
+		{
+			return Kind.TEAM;
+		}
+		return shown.contains(Kind.PLAYER) ? Kind.PLAYER : null;
+	}
+
+	/** Player.getTeam() is 0 without a team cape, so only a matching nonzero team counts. */
+	static boolean sameTeam(int mine, int theirs)
+	{
+		return mine != 0 && mine == theirs;
 	}
 }

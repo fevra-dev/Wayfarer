@@ -1,48 +1,71 @@
 package com.wayfarer;
 
-import static com.wayfarer.PlayerMarkers.colorFor;
+import static com.wayfarer.PlayerMarkers.Kind.CLAN;
+import static com.wayfarer.PlayerMarkers.Kind.FRIEND;
+import static com.wayfarer.PlayerMarkers.Kind.PLAYER;
+import static com.wayfarer.PlayerMarkers.Kind.TEAM;
+import static com.wayfarer.PlayerMarkers.kindOf;
+import static com.wayfarer.PlayerMarkers.sameTeam;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import java.awt.Color;
+import static org.junit.Assert.assertTrue;
+import java.util.EnumSet;
+import java.util.Set;
 import org.junit.Test;
 
 public class PlayerMarkersTest
 {
-	private static final Color PLAYER = Color.WHITE;
-	private static final Color FRIEND = Color.GREEN;
+	private static final Set<PlayerMarkers.Kind> ALL = EnumSet.allOf(PlayerMarkers.Kind.class);
+	private static final Set<PlayerMarkers.Kind> NONE = EnumSet.noneOf(PlayerMarkers.Kind.class);
 
 	@Test
-	public void aFriendGetsTheFriendColourInsteadOfThePlayerColour()
+	public void aStrangerIsAPlayer()
 	{
-		assertSame(FRIEND, colorFor(true, true, true, PLAYER, FRIEND));
+		assertEquals(PLAYER, kindOf(false, false, false, ALL));
+	}
+
+	/** Friend beats clan beats team, as the minimap does. */
+	@Test
+	public void theClosestTieWins()
+	{
+		assertEquals(FRIEND, kindOf(true, true, true, ALL));
+		assertEquals(CLAN, kindOf(false, true, true, ALL));
+		assertEquals(TEAM, kindOf(false, false, true, ALL));
+	}
+
+	/** A group switched off falls through to the next one, never to nothing while Players is on. */
+	@Test
+	public void aGroupSwitchedOffFallsThrough()
+	{
+		assertEquals(CLAN, kindOf(true, true, false, EnumSet.of(CLAN, PLAYER)));
+		assertEquals(TEAM, kindOf(true, true, true, EnumSet.of(TEAM, PLAYER)));
+		assertEquals(PLAYER, kindOf(true, true, true, EnumSet.of(PLAYER)));
+	}
+
+	/** Players off: only the groups still on are shown, e.g. a friends-only view. */
+	@Test
+	public void groupsShowWithPlayersOff()
+	{
+		assertEquals(FRIEND, kindOf(true, false, false, EnumSet.of(FRIEND)));
+		assertEquals(CLAN, kindOf(false, true, false, EnumSet.of(CLAN)));
+		assertEquals(TEAM, kindOf(false, false, true, EnumSet.of(TEAM)));
+		assertNull(kindOf(false, false, false, EnumSet.of(FRIEND, CLAN, TEAM)));
 	}
 
 	@Test
-	public void aStrangerGetsThePlayerColour()
+	public void everythingOffDrawsNobody()
 	{
-		assertSame(PLAYER, colorFor(false, true, true, PLAYER, FRIEND));
-		assertSame(PLAYER, colorFor(false, true, false, PLAYER, FRIEND));
+		assertNull(kindOf(true, true, true, NONE));
 	}
 
-	/** Players off, Friends on: a friends-only view. */
+	/** Team 0 means no team cape, so two players without one are not a team. */
 	@Test
-	public void friendsShowWithPlayersOff()
+	public void sameTeamNeedsAMatchingCape()
 	{
-		assertSame(FRIEND, colorFor(true, false, true, PLAYER, FRIEND));
-		assertNull(colorFor(false, false, true, PLAYER, FRIEND));
-	}
-
-	/** Friends off: a friend is just another player, not hidden. */
-	@Test
-	public void friendsOffDrawsFriendsAsPlayers()
-	{
-		assertSame(PLAYER, colorFor(true, true, false, PLAYER, FRIEND));
-	}
-
-	@Test
-	public void bothOffDrawsNobody()
-	{
-		assertNull(colorFor(true, false, false, PLAYER, FRIEND));
-		assertNull(colorFor(false, false, false, PLAYER, FRIEND));
+		assertTrue(sameTeam(7, 7));
+		assertFalse(sameTeam(7, 8));
+		assertFalse(sameTeam(0, 0));
+		assertFalse(sameTeam(0, 7));
 	}
 }
