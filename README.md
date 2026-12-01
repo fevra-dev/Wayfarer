@@ -49,19 +49,30 @@ Only things that already appear on your minimap are marked.
 
 | Setting | Default | What it does |
 |---|---|---|
+| Theme | Wayfarer | *Wayfarer* is minimal and see-through. *Gielinor*, *Stone* and *Scroll* match the game's own interface. Choosing one moves Background opacity to suit it (Wayfarer 42%, the others solid), unless you've set opacity yourself |
+| Background opacity | 42% | How solid the strip is. Over very bright fog or pale stone the letters are easier to read at 54% or above |
 | Shape | Pill | *Pill*, *Square* or *Pointed* ends |
 | Length | Scimitar | *Dagger*, *Scimitar*, *Longsword* or *Godsword*, shortest to longest |
-| Centre on game view | On | Pins the strip to the true top centre. RuneLite's own top-centre spot sits a little left of centre, because it centres on the area beside the minimap |
-| Background opacity | 42% | How solid the strip is. Over very bright fog or pale stone the letters are easier to read at 54% or above |
 | UI size | 100% | Scales the whole strip, 50% to 200%. Length grows with it up to 125%; beyond that only letters, markers and icons grow. Where the minimap leaves too little room, the whole strip shrinks to fit, keeping its proportions |
+| Centre on game view | On | Pins the strip to the true top centre. RuneLite's own top-centre spot sits a little left of centre, because it centres on the area beside the minimap |
 
-![The three shapes: Pill, Square and Pointed](docs/shapes.png)
+The four themes, each shown with a different shape and length, all at 100% UI size:
 
-*Shape, top to bottom: Pill, Square, Pointed.*
+![Stone theme, Square shape, Dagger length](docs/theme-stone.png)
 
-![The four lengths, Dagger to Godsword](docs/lengths.png)
+*Stone, Square, Dagger.*
 
-*Length, top to bottom: Dagger, Scimitar, Longsword, Godsword.*
+![Scroll theme, Scimitar length](docs/theme-scroll.png)
+
+*Scroll, Scimitar. The wooden rollers sit at both ends whatever the shape.*
+
+![Gielinor theme, Pointed shape, Longsword length](docs/theme-gielinor.png)
+
+*Gielinor, Pointed, Longsword.*
+
+![Wayfarer theme, Pill shape, Godsword length](docs/theme-wayfarer.png)
+
+*Wayfarer, Pill, Godsword.*
 
 ![Background opacity from see-through to nearly solid](docs/opacity.png)
 
@@ -72,6 +83,11 @@ Only things that already appear on your minimap are marked.
 | Setting | Default | What it does |
 |---|---|---|
 | Players, Friends, Clan, Chat channel, Team cape, Monsters, Other NPCs, Ground items | On | Each kind of dot has its own switch and colour picker (with transparency). Friends, Clan, Chat channel and Team cape work with Players off; switch one off and those players show as the next group they belong to |
+
+### Marker display
+
+| Setting | Default | What it does |
+|---|---|---|
 | Range | 30 tiles | How far away something can be and still get a dot (4 to 50) |
 | Distance as height | On | Distant dots sit higher in their row |
 | Distance as size | Off | Distant dots draw smaller |

@@ -23,7 +23,37 @@ public class CompassThemeTest
 		assertFalse(t.rollers());
 		// Must equal WayfarerConfig's backgroundOpacity default, or choosing
 		// Wayfarer would silently change a fresh install's look.
-		assertEquals(42, t.defaultOpacity());
+		assertEquals(new WayfarerConfig(){}.backgroundOpacity(), t.defaultOpacity());
+	}
+
+	/**
+	 * Review 2026-11-30, finding 1: switching RuneLite profile posts a theme
+	 * change, and the plugin reset the new profile's opacity. Now the slider
+	 * follows a theme change only while it still sits at the previous
+	 * theme's default, i.e. the player never moved it.
+	 */
+	@Test
+	public void anUntouchedSliderFollowsTheTheme()
+	{
+		assertEquals(100, CompassTheme.opacityAfterThemeChange("WAYFARER", CompassTheme.STONE, 42));
+		assertEquals(42, CompassTheme.opacityAfterThemeChange("SCROLL", CompassTheme.WAYFARER, 100));
+		// Never set means the default theme.
+		assertEquals(100, CompassTheme.opacityAfterThemeChange(null, CompassTheme.GIELINOR, 42));
+	}
+
+	@Test
+	public void aTunedSliderSurvivesThemeAndProfileChanges()
+	{
+		// Profile A (Wayfarer, 42) to profile B (Stone, tuned to 70) and back.
+		assertEquals(70, CompassTheme.opacityAfterThemeChange("WAYFARER", CompassTheme.STONE, 70));
+		assertEquals(42, CompassTheme.opacityAfterThemeChange("STONE", CompassTheme.WAYFARER, 42));
+	}
+
+	@Test
+	public void anUnreadablePreviousThemeCountsAsTheDefault()
+	{
+		assertEquals(100, CompassTheme.opacityAfterThemeChange("CLASSIC", CompassTheme.STONE, 42));
+		assertEquals(70, CompassTheme.opacityAfterThemeChange("", CompassTheme.STONE, 70));
 	}
 
 	@Test

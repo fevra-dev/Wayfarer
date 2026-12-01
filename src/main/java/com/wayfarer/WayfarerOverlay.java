@@ -12,7 +12,6 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
-import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -160,16 +159,14 @@ class WayfarerOverlay extends Overlay
 	 * cell if that shows up.
 	 */
 	private final Set<Long> occupied = new HashSet<>();
-	/** Shrink when zoomed out: marker size multiplier for this frame. */
-	private double sizeScale = 1.0;
 	/** This frame's strip height: the two base lanes, plus the icon lane when in use. */
 	private int stripHeight = STRIP_HEIGHT;
+	/** The strip's outlines at its current shape and size; rebuilt only when either changes. */
+	private StripGeometry geometry;
 	/** Top of this frame's icon lane: under the markers, or under the labels when markers are off. */
 	private int iconTopY = STRIP_HEIGHT + 1;
 	/** This frame's marker and icon sizing, from Marker size and Icon size. */
 	private double markerScale = 1.0;
-	private int markerRailY = LABEL_BAND + MARKER_RAIL_IN_LANE;
-	private int markerFarY = LABEL_BAND + MARKER_FAR_IN_LANE;
 	private int iconSize = ICON_SIZE;
 
 	/**
@@ -222,14 +219,11 @@ class WayfarerOverlay extends Overlay
 		// Each lane exists only while something uses it: markers off drops the
 		// marker lane, icons off drops the icon lane, both off leaves the labels.
 		markerScale = config.markerSize() / 100.0;
-		markerRailY = LABEL_BAND + (int) Math.round(MARKER_RAIL_IN_LANE * markerScale);
-		markerFarY = LABEL_BAND + (int) Math.round(MARKER_FAR_IN_LANE * markerScale);
 		double iconScale = config.iconSize() / 100.0;
 		iconSize = (int) Math.round(ICON_SIZE * iconScale);
-		int base = config.showPlayers() || config.showFriends() || config.showClan() || config.showChat() || config.showTeam() || config.showMonsters() || config.showNpcs() || config.showItems()
-			? LABEL_BAND + (int) Math.round(MARKER_LANE * markerScale) : LABEL_BAND;
-		iconTopY = base + 1;
-		stripHeight = base + (anyIconGroupShown() ? (int) Math.round(ICON_LANE * iconScale) : 0);
+		boolean markers = config.showPlayers() || config.showFriends() || config.showClan() || config.showChat() || config.showTeam() || config.showMonsters() || config.showNpcs() || config.showItems();
+		iconTopY = stripHeight(markers, false, markerScale, iconScale) + 1;
+		stripHeight = stripHeight(markers, anyIconGroupShown(), markerScale, iconScale);
 		int height = stripHeight + CARET_GAP + CARET_LENGTH + 1;
 		// Too big for the room beside the minimap: shrink the whole strip.
 		double scale = uiSize * config.length().fit(viewWidth, uiSize, room);
@@ -296,6 +290,59 @@ class WayfarerOverlay extends Overlay
 		return Math.max(Math.min(MIN_ROOM, viewWidth), room);
 	}
 
+	/**
+	 * The strip's height before UI size: the label band, plus the marker
+	 * lane while any marker kind is on, plus the icon lane while any icon
+	 * group is on, each lane scaled by its own size setting.
+	 */
+	static int stripHeight(boolean markers, boolean icons, double markerScale, double iconScale)
+	{
+		int base = markers ? LABEL_BAND + (int) Math.round(MARKER_LANE * markerScale) : LABEL_BAND;
+		return base + (icons ? (int) Math.round(ICON_LANE * iconScale) : 0);
+	}
+
+	/**
+	 * A marker's look as {y, diameter, alpha}. Pure, and handed every input
+	 * drawMarker has, so tests can show which ones it ignores: distance and
+	 * zoom never change alpha (solid dots, 2026-11-30); zoom never changes
+	 * height (01f0de6), and changes size only with Shrink when zoomed out.
+	 * Zoom is clamped to 0..1: the client's zoom value is not guaranteed to
+	 * sit inside its own limits, and outside them the size ran past the
+	 * Marker size setting.
+	 */
+	static int[] markerLook(double distFraction, double zoomIn, double edge, double appear, int colorAlpha,
+		boolean byHeight, boolean bySize, boolean shrink, double markerScale)
+	{
+		int railY = LABEL_BAND + (int) Math.round(MARKER_RAIL_IN_LANE * markerScale);
+		int farY = byHeight ? LABEL_BAND + (int) Math.round(MARKER_FAR_IN_LANE * markerScale) : railY;
+		double zoom = Math.max(0.0, Math.min(1.0, zoomIn));
+		double sizeScale = markerScale * (shrink ? SHRINK_ZOOMED_OUT + (1.0 - SHRINK_ZOOMED_OUT) * zoom : 1.0);
+		int near = bySize ? MARKER_NEAR_SIZE : MARKER_DOT_SIZE;
+		int far = bySize ? MARKER_FAR_SIZE : MARKER_DOT_SIZE;
+		int size = Math.max(MARKER_MIN_SIZE, (int) Math.round(CompassMath.byDistance(distFraction, near, far) * sizeScale));
+		// Keep the dot and its 1px shadow inside the marker lane: at small
+		// Marker sizes with Distance as size, a near dot's shadow ran 1px past
+		// the strip's bottom (BugPropertiesTest, 2026-11-30). The limit uses the
+		// dot's largest size (zoomed fully in), so zoom still never moves it.
+		int largest = Math.max(MARKER_MIN_SIZE, (int) Math.round(CompassMath.byDistance(distFraction, near, far) * markerScale));
+		int laneBottom = LABEL_BAND + (int) Math.round(MARKER_LANE * markerScale);
+		int y = Math.min(CompassMath.byDistance(distFraction, railY, farY), laneBottom - 1 - (largest - largest / 2));
+		int alpha = (int) Math.round(edge * appear * colorAlpha);
+		return new int[]{y, size, alpha};
+	}
+
+	/**
+	 * Same-colour markers within DEDUPE_PX of each other share this key, so a
+	 * crowd draws one dot. x/3, y/3 and the RGB sit in separate bit ranges,
+	 * which keeps keys distinct while x and y are non-negative (they are:
+	 * positions inside the strip). Alpha is ignored, so two colours that
+	 * differ only in alpha count as one.
+	 */
+	static long dedupeCell(int x, int y, int rgb)
+	{
+		return ((long) (x / DEDUPE_PX) << 40) | ((long) (y / DEDUPE_PX) << 24) | (rgb & 0xFFFFFFL);
+	}
+
 	/** Draws the strip at UI size, leaving the graphics transform as it found it. */
 	private void drawScaled(Graphics2D graphics, int stripWidth, double scale)
 	{
@@ -318,42 +365,27 @@ class WayfarerOverlay extends Overlay
 		return centerX + (int) Math.round(fraction * halfWidth);
 	}
 
-	private static void fillStripShape(Graphics2D graphics, StripShape shape, int width, int height)
-	{
-		int h = height;
-		switch (shape)
-		{
-			case PILL:
-				graphics.fillRoundRect(0, 0, width, h, h, h);
-				break;
-			case POINTED:
-				// Hexagonal tips: each end comes to a point at mid-height.
-				int tip = h / 2;
-				graphics.fillPolygon(new int[]{0, tip, width - tip, width, width - tip, tip}, new int[]{tip, 0, 0, tip, h, h}, 6);
-				break;
-			default:
-				graphics.fillRect(0, 0, width, h);
-		}
-	}
-
 	/**
 	 * Wooden scroll rollers over both ends: a dark rounded bar with a lighter,
-	 * horizontally shaded core, so it reads as a cylinder. Kept inside the
-	 * strip's own bounds so the overlay never clips it.
+	 * horizontally shaded core, so it reads as a cylinder. Full rolls on
+	 * every shape, inside the strip's bounds (StripGeometry).
 	 */
-	private static void drawRollers(Graphics2D graphics, CompassTheme theme, int width, int height, int alpha)
+	private static void drawRollers(Graphics2D graphics, CompassTheme theme, StripGeometry g, int alpha)
 	{
-		int rw = Math.max(5, Math.round(height * 0.27f));
+		int rw = g.rollerWidth();
 		Color dark = Palette.withAlpha(theme.rollerDark(), alpha);
 		Color light = Palette.withAlpha(theme.rollerLight(), alpha);
 		Paint previous = graphics.getPaint();
-		for (int x : new int[]{0, width - rw})
+		for (int i = 0; i < 2; i++)
 		{
+			int x = g.rollerX(i);
 			graphics.setColor(dark);
-			graphics.fill(new RoundRectangle2D.Double(x, 0, rw, height, rw, rw));
+			graphics.fill(g.roller(i));
+			// ponytail: one gradient allocated per roller per frame, Scroll only;
+			// cache it on (theme, alpha, x) if a profile ever shows it.
 			graphics.setPaint(new LinearGradientPaint(x + 1f, 0f, x + rw - 1f, 0f,
 				new float[]{0f, 0.45f, 1f}, new Color[]{dark, light, dark}));
-			graphics.fill(new RoundRectangle2D.Double(x + 1, 1, rw - 2, height - 2, rw - 2, rw - 2));
+			graphics.fill(g.rollerCore(i));
 			graphics.setPaint(previous);
 		}
 	}
@@ -374,16 +406,21 @@ class WayfarerOverlay extends Overlay
 		CompassTheme theme = config.theme();
 		int surfaceAlpha = config.backgroundOpacity() * 255 / 100;
 		graphics.setColor(Palette.withAlpha(theme.surface(), surfaceAlpha));
-		fillStripShape(graphics, config.shape(), stripWidth, stripHeight);
+		StripShape shape = config.shape();
+		if (geometry == null || !geometry.matches(shape, stripWidth, stripHeight))
+		{
+			geometry = new StripGeometry(shape, stripWidth, stripHeight);
+		}
+		graphics.fill(geometry.fill());
 		if (theme.outline() != null)
 		{
 			graphics.setColor(Palette.withAlpha(theme.outline(), surfaceAlpha));
-			graphics.fill(config.shape().ring(stripWidth, stripHeight, 0));
+			graphics.fill(geometry.outer());
 		}
 		if (theme.innerOutline() != null)
 		{
 			graphics.setColor(Palette.withAlpha(theme.innerOutline(), surfaceAlpha));
-			graphics.fill(config.shape().ring(stripWidth, stripHeight, 1));
+			graphics.fill(geometry.inner());
 		}
 
 		double heading = CompassMath.bearingDegrees(client.getCameraYaw());
@@ -443,7 +480,7 @@ class WayfarerOverlay extends Overlay
 
 		if (theme.rollers())
 		{
-			drawRollers(graphics, theme, stripWidth, stripHeight, surfaceAlpha);
+			drawRollers(graphics, theme, geometry, surfaceAlpha);
 		}
 
 		// Fixed center caret just below the strip, pointing up at the
@@ -466,23 +503,24 @@ class WayfarerOverlay extends Overlay
 		final int rangeLocal;
 		final int centerX;
 		final int halfWidth;
-		final int nearY;
-		final int farY;
-		final int nearSize;
-		final int farSize;
+		/** This frame's settings and camera zoom, for markerLook. */
+		final boolean byHeight;
+		final boolean bySize;
+		final boolean shrink;
+		final double zoomIn;
 
 		Frame(double heading, LocalPoint me, int rangeLocal, int centerX, int halfWidth,
-			int nearY, int farY, int nearSize, int farSize)
+			boolean byHeight, boolean bySize, boolean shrink, double zoomIn)
 		{
 			this.heading = heading;
 			this.me = me;
 			this.rangeLocal = rangeLocal;
 			this.centerX = centerX;
 			this.halfWidth = halfWidth;
-			this.nearY = nearY;
-			this.farY = farY;
-			this.nearSize = nearSize;
-			this.farSize = farSize;
+			this.byHeight = byHeight;
+			this.bySize = bySize;
+			this.shrink = shrink;
+			this.zoomIn = zoomIn;
 		}
 	}
 
@@ -514,10 +552,9 @@ class WayfarerOverlay extends Overlay
 		{
 			return;
 		}
-		boolean bySize = config.distanceAsSize();
+		boolean shrink = config.shrinkWhenZoomedOut();
 		Frame frame = new Frame(heading, me, config.nearbyRange() * LOCAL_TILE_SIZE, centerX, halfWidth,
-			markerRailY, config.distanceAsHeight() ? markerFarY : markerRailY,
-			bySize ? MARKER_NEAR_SIZE : MARKER_DOT_SIZE, bySize ? MARKER_FAR_SIZE : MARKER_DOT_SIZE);
+			config.distanceAsHeight(), config.distanceAsSize(), shrink, shrink ? zoomIn() : 1.0);
 
 		long now = System.nanoTime();
 		frameSeconds = lastFrameNanos == 0 ? 0 : Math.min(MAX_FRAME_SECONDS, (now - lastFrameNanos) / 1e9);
@@ -525,7 +562,6 @@ class WayfarerOverlay extends Overlay
 		frameNumber++;
 		occupied.clear();
 		occupiedIcons.clear();
-		sizeScale = markerScale * (config.shrinkWhenZoomedOut() ? SHRINK_ZOOMED_OUT + (1.0 - SHRINK_ZOOMED_OUT) * zoomIn() : 1.0);
 		clockSeconds += frameSeconds;
 
 		// Actors live in the main world view or aboard a boat (Sailing), each
@@ -883,13 +919,14 @@ class WayfarerOverlay extends Overlay
 		double dist = Math.sqrt((double) distSq);
 		double distFraction = dist / frame.rangeLocal;
 		double appear = CompassMath.appearFade(clockSeconds - shown.born, MARKER_FADE_IN_SECONDS);
-		int alpha = (int) Math.round(edge * appear * color.getAlpha());
+		int[] look = markerLook(distFraction, frame.zoomIn, edge, appear, color.getAlpha(),
+			frame.byHeight, frame.bySize, frame.shrink, markerScale);
+		int y = look[0];
+		int size = look[1];
+		int alpha = look[2];
 
 		int x = frame.centerX + (int) Math.round(fraction * frame.halfWidth);
-		int y = CompassMath.byDistance(distFraction, frame.nearY, frame.farY);
-		int size = Math.max(MARKER_MIN_SIZE, (int) Math.round(CompassMath.byDistance(distFraction, frame.nearSize, frame.farSize) * sizeScale));
-		long cell = ((long) (x / DEDUPE_PX) << 40) | ((long) (y / DEDUPE_PX) << 24) | (color.getRGB() & 0xFFFFFFL);
-		if (!occupied.add(cell))
+		if (!occupied.add(dedupeCell(x, y, color.getRGB())))
 		{
 			return;
 		}

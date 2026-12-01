@@ -2,20 +2,35 @@
 
 ## START HERE
 
-**State (2026-11-30, late):** on branch `strip-over-hitsplats` (from `main` at `ba733e0`), not yet
-in a PR. Merged today: #14 themes (`897874f`), #16 friend markers (`d70e39d`), #17 clan/chat/team
-markers + minimap colours + dot shadow (`38c5c9e`), #18 settings descriptions (`ba733e0`). 40 tests
-pass. Untracked `bin/` and `.serena/` predate this work.
+**State (2026-11-30, late night):** `main` at `deb9d7a`. **PR #20** (`theme-review-fixes`, head
+`beb31ab`, pushed) holds everything from tonight: the themes review fixes, `BugPropertiesTest`,
+`InvariantsTest`, LESSONS, the settings order (merged in from `settings-order`), the full Scroll
+rollers restored, and the README theme gallery. 67 tests. **Operator in-game check 2026-11-30:
+"all looks good overall"** (screenshots of all four themes became the README images).
+**PR #21** (`settings-order`) is superseded by #20 (which has its commits plus the later order
+tweak): close it unmerged. Its worktree `../Wayfarer-settings-order` can then be removed.
+
+Settings order, final (operator-approved): **Strip** Theme, Background opacity, Shape, Length,
+UI size, Centre on game view (look, form, size, placement); **Markers** the eight types with
+colours; **Marker display** Range, Distance as height, Distance as size, Shrink when zoomed out,
+Marker size; **Map icons**. Positions and sections only, no key renames.
 
 **Next:**
-1. **`strip-over-hitsplats`:** overlay layer `ABOVE_SCENE` to `UNDER_WIDGETS`. RuneLite paints
-   `UNDER_WIDGETS` from `Hooks.drawAboveOverheads()` and `ABOVE_SCENE` from `drawScene()`, so the
-   strip now draws after hitsplats and health bars `[measured: javap, client 1.13.8]`. **Operator
-   in-game check 2026-11-30: passed.** Strip over a health bar (Scroll, centred, 105%), and the bank
-   still covers the strip. Drag and snap with centring off was not separately reported. In a PR.
-2. (settings-copy: merged as #18.)
-3. **Owed reviewer pass** over the themes merge (`c09f0e7..897874f`); the operator merged #14 without it.
-4. **Clan, chat-channel and team-cape dots** not yet seen live; the operator will check with a clanmate.
+1. Merge #20 once CI is green; close #21. The final Strip order (UI size after Length) has not
+   been seen in-game; it only moved positions.
+2. **Clan, chat-channel and team-cape dots** not yet seen live; the operator will check with a clanmate.
+3. Not covered by a property yet (listed in `BugPropertiesTest`'s Javadoc): minimap-hidden check,
+   crowd dedupe, "don't resize a placed strip". Each needs pulling out of the overlay first.
+
+**Themes review (done, 2026-11-30).** Reviewer pass over `c09f0e7..897874f`; one real bug: a
+RuneLite profile switch overwrote Background opacity, because `ConfigManager.switchProfile` loads
+the new profile, then posts a `ConfigChanged` per differing key, and `ProfileChanged` only after
+`[measured: client 1.13.8 sources, lines 206-242]`. Operator chose fix (a): the slider follows a
+theme change only while at the previous theme's default. Also: rollers clipped to the shape
+(operator's choice), one fill shape instead of three, geometry cached per size, ring tests that
+measure thickness (two mutants that passed the old tests now fail), and Pointed needs
+width >= height `[measured: widest failing width = height-1 or -2 at every height 18-74]`, with
+today's margin one pixel (75 vs 74) pinned by `StripLengthTest`.
 
 **Operator notes, 2026-11-30:** hover text approved ("happy with the hover text"). UI size feels
 best at **105% on a 14" MacBook Retina**. The default stays 100%, since one screen shouldn't set it
@@ -83,6 +98,13 @@ and blue are weak on Stone (1.28, 1.71:1) and Gielinor (1.98, 2.64) `[measured]`
 
 **Fixed (strip-over-hitsplats): hitsplats and health bars drew over the strip** (operator screenshot, Scroll theme, 2026-11-30: a goblin's blue hitsplat and a health bar sat on top of the icon row). Cause is ours: `WayfarerOverlay` uses `OverlayLayer.ABOVE_SCENE` (`WayfarerOverlay.java:202`, unchanged since the first commit). Candidate fix: `OverlayLayer.UNDER_WIDGETS`, which should draw after hitsplats and health bars but still under the minimap, chat and side panels `[assumed: from RuneLite's layer names, not tested]`. Check in-game: a hitsplat under the strip, the strip still under open interfaces (bank, chat), and that dragging and snapping still work. One-line change, so `/scope` then implement.
 
+**Follow-up (harness, not this repo): the pre-push gate silently skips pushes from a git worktree.**
+`core.hooksPath` is the relative `.githooks`, which git resolves per worktree, and `.githooks/` is
+untracked, so `../Wayfarer-settings-order` has no hooks and its push printed no gate at all
+`[measured 2026-11-30: rev-parse --git-path hooks -> .githooks; ls -> No such file]`. The gate was
+then run by hand for that push (ref line on stdin, `deb9d7a..e00f82c`, 2 commits, passed). Fix
+belongs in the harness: an absolute hooksPath, or the worktree skill copying/linking `.githooks`.
+
 **Follow-up (harness, not this repo):** `~/Apps/WORKFLOW/scripts/contrast-sweep.py` accepted
 `--from 40 --to 80` (meaning 4000-8000%) without refusing. It printed **negative** contrast ratios
 and exited 1 ("none clear") instead of 2 ("could not check") `[measured 2026-11-30]`. It should
@@ -132,6 +154,9 @@ only), so use the panel. It worked on 2026-11-30.
 3. When the strip is too big, shrink the whole strip rather than only its length (the "Rams fix"),
    so it doesn't get cramped.
 4. A strip the player placed is never resized because of where it sits.
+5. Scroll's rollers are full rounded rolls at both ends on every shape, standing past a Pill or
+   Pointed outline. Cutting them to the shape was built and tried in-game; the operator kept the
+   full rolls because they read as a scroll (2026-11-30).
 
 ## Testing reminder
 

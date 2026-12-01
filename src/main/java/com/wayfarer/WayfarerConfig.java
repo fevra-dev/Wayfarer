@@ -25,7 +25,7 @@ public interface WayfarerConfig extends Config
 		keyName = "shape",
 		name = "Shape",
 		description = "Rounded pill ends, square corners, or pointed tips",
-		position = 0,
+		position = 2,
 		section = stripSection
 	)
 	default StripShape shape()
@@ -37,7 +37,7 @@ public interface WayfarerConfig extends Config
 		keyName = "length",
 		name = "Length",
 		description = "Shortest to longest: Dagger, Scimitar, Longsword, Godsword",
-		position = 1,
+		position = 3,
 		section = stripSection
 	)
 	default StripLength length()
@@ -49,7 +49,7 @@ public interface WayfarerConfig extends Config
 		keyName = "centreOnGameView",
 		name = "Centre on game view",
 		description = "Pin to the true top centre of the game view. Can't be dragged while on",
-		position = 2,
+		position = 5,
 		section = stripSection
 	)
 	default boolean centreOnGameView()
@@ -63,7 +63,7 @@ public interface WayfarerConfig extends Config
 		keyName = "backgroundOpacity",
 		name = "Background opacity",
 		description = "How solid the strip is. 54% or more keeps letters clear over bright scenery",
-		position = 3,
+		position = 1,
 		section = stripSection
 	)
 	default int backgroundOpacity()
@@ -89,7 +89,7 @@ public interface WayfarerConfig extends Config
 		keyName = "theme",
 		name = "Theme",
 		description = "Wayfarer is minimal; Gielinor, Stone and Scroll match the game. Sets Background opacity to suit (reopen this panel to see it)",
-		position = 5,
+		position = 0,
 		section = stripSection
 	)
 	default CompassTheme theme()
@@ -304,13 +304,20 @@ public interface WayfarerConfig extends Config
 		return Palette.MINIMAP_RED;
 	}
 
+	@ConfigSection(
+		name = "Marker display",
+		description = "How far markers reach and how they are drawn",
+		position = 2
+	)
+	String markerDisplaySection = "markerDisplay";
+
 	@Range(min = 4, max = 50)
 	@ConfigItem(
 		keyName = "nearbyRange",
 		name = "Range",
 		description = "How far away, in tiles, things get a marker",
-		position = 17,
-		section = markersSection
+		position = 0,
+		section = markerDisplaySection
 	)
 	default int nearbyRange()
 	{
@@ -321,8 +328,8 @@ public interface WayfarerConfig extends Config
 		keyName = "distanceAsHeight",
 		name = "Distance as height",
 		description = "Draw markers higher the further away they are",
-		position = 18,
-		section = markersSection
+		position = 1,
+		section = markerDisplaySection
 	)
 	default boolean distanceAsHeight()
 	{
@@ -333,8 +340,8 @@ public interface WayfarerConfig extends Config
 		keyName = "distanceAsSize",
 		name = "Distance as size",
 		description = "Draw markers smaller the further away they are",
-		position = 19,
-		section = markersSection
+		position = 2,
+		section = markerDisplaySection
 	)
 	default boolean distanceAsSize()
 	{
@@ -345,8 +352,8 @@ public interface WayfarerConfig extends Config
 		keyName = "shrinkWhenZoomedOut",
 		name = "Shrink when zoomed out",
 		description = "Draw markers smaller when the camera is zoomed out",
-		position = 20,
-		section = markersSection
+		position = 3,
+		section = markerDisplaySection
 	)
 	default boolean shrinkWhenZoomedOut()
 	{
@@ -359,8 +366,8 @@ public interface WayfarerConfig extends Config
 		keyName = "markerSize",
 		name = "Marker size",
 		description = "Dot size, on top of UI size",
-		position = 21,
-		section = markersSection
+		position = 4,
+		section = markerDisplaySection
 	)
 	default int markerSize()
 	{
@@ -370,7 +377,7 @@ public interface WayfarerConfig extends Config
 	@ConfigSection(
 		name = "Map icons",
 		description = "The minimap's icons, shown in their direction",
-		position = 2
+		position = 3
 	)
 	String mapIconsSection = "mapIcons";
 
