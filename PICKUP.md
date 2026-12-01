@@ -15,6 +15,10 @@ pass. Untracked `bin/` and `.serena/` predate this work.
 3. **Owed reviewer pass** over the themes merge (`c09f0e7..897874f`); the operator merged #14 without it.
 4. **Clan, chat-channel and team-cape dots** not yet seen live; the operator will check with a clanmate.
 
+**Operator notes, 2026-11-30:** hover text approved ("happy with the hover text"). UI size feels
+best at **105% on a 14" MacBook Retina**. The default stays 100%, since one screen shouldn't set it
+for all; switch the `uiSize` default in `WayfarerConfig` if the operator asks.
+
 **Friend-marker facts (merged).** Friend green `#00FF00` sampled from the minimap (control: a player
 dot in the same crop read `#FFFFFF`). Contrast vs the old `#20C020`: Gielinor 8.76 vs 4.94, Stone
 5.69 vs 3.20, Wayfarer at 42% over light ground 2.57 vs 1.45, Scroll 1.55 vs 1.14 `[measured]`.
