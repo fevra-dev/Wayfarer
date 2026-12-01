@@ -99,6 +99,13 @@ and blue are weak on Stone (1.28, 1.71:1) and Gielinor (1.98, 2.64) `[measured]`
 
 **Fixed (strip-over-hitsplats): hitsplats and health bars drew over the strip** (operator screenshot, Scroll theme, 2026-11-30: a goblin's blue hitsplat and a health bar sat on top of the icon row). Cause is ours: `WayfarerOverlay` uses `OverlayLayer.ABOVE_SCENE` (`WayfarerOverlay.java:202`, unchanged since the first commit). Candidate fix: `OverlayLayer.UNDER_WIDGETS`, which should draw after hitsplats and health bars but still under the minimap, chat and side panels `[assumed: from RuneLite's layer names, not tested]`. Check in-game: a hitsplat under the strip, the strip still under open interfaces (bank, chat), and that dragging and snapping still work. One-line change, so `/scope` then implement.
 
+**Follow-up (harness, not this repo): the pre-push gate silently skips pushes from a git worktree.**
+`core.hooksPath` is the relative `.githooks`, which git resolves per worktree, and `.githooks/` is
+untracked, so `../Wayfarer-settings-order` has no hooks and its push printed no gate at all
+`[measured 2026-11-30: rev-parse --git-path hooks -> .githooks; ls -> No such file]`. The gate was
+then run by hand for that push (ref line on stdin, `deb9d7a..e00f82c`, 2 commits, passed). Fix
+belongs in the harness: an absolute hooksPath, or the worktree skill copying/linking `.githooks`.
+
 **Follow-up (harness, not this repo):** `~/Apps/WORKFLOW/scripts/contrast-sweep.py` accepted
 `--from 40 --to 80` (meaning 4000-8000%) without refusing. It printed **negative** contrast ratios
 and exited 1 ("none clear") instead of 2 ("could not check") `[measured 2026-11-30]`. It should
