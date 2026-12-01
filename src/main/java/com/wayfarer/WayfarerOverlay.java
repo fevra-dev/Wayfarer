@@ -124,9 +124,6 @@ class WayfarerOverlay extends Overlay
 	private static final int MARKER_LANE = STRIP_HEIGHT - LABEL_BAND;
 	private static final int MARKER_RAIL_IN_LANE = 7;
 	private static final int MARKER_FAR_IN_LANE = 1;
-	/** Markers closer than this many tiles fade toward NEAR_FADE_FLOOR. */
-	private static final double NEAR_FADE_TILES = 4.0;
-	private static final double NEAR_FADE_FLOOR = 0.2;
 	/** Marker easing (see CompassMath.smoothBearing): time constant, and top speed of half a strip width a second. */
 	private static final double MARKER_EASE_SECONDS = 0.35;
 	private static final double MARKER_MAX_DEG_PER_SEC = 60.0;
@@ -861,13 +858,13 @@ class WayfarerOverlay extends Overlay
 		// Solid at any distance: a see-through dot takes on the strip's colour
 		// (white went grey on Gielinor) and whatever dot lies under it (a
 		// friend's green went pale over a stranger's white). Distance is shown
-		// by height and size instead. Only the strip's ends, the fade-in and
-		// the last few tiles (see nearFade) lower it, times the colour's own alpha.
+		// by height and size instead; a near-tile fade was tried and made close
+		// dots dull. Only the strip's ends and the fade-in lower it, times the
+		// colour's own alpha.
 		double dist = Math.sqrt((double) distSq);
 		double distFraction = dist / frame.scaleLocal;
-		double near = CompassMath.nearFade(dist / LOCAL_TILE_SIZE, NEAR_FADE_TILES, NEAR_FADE_FLOOR);
 		double appear = CompassMath.appearFade(clockSeconds - shown.born, MARKER_FADE_IN_SECONDS);
-		int alpha = (int) Math.round(edge * near * appear * color.getAlpha());
+		int alpha = (int) Math.round(edge * appear * color.getAlpha());
 
 		int x = frame.centerX + (int) Math.round(fraction * frame.halfWidth);
 		int y = CompassMath.byDistance(distFraction, frame.nearY, frame.farY);

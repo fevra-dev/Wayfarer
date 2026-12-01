@@ -6,7 +6,6 @@ import static com.wayfarer.CompassMath.bearingToTarget;
 import static com.wayfarer.CompassMath.byDistance;
 import static com.wayfarer.CompassMath.edgeAlpha;
 import static com.wayfarer.CompassMath.isFlip;
-import static com.wayfarer.CompassMath.nearFade;
 import static com.wayfarer.CompassMath.screenOffsetFraction;
 import static com.wayfarer.CompassMath.signedDeltaDegrees;
 import static com.wayfarer.CompassMath.smoothBearing;
@@ -147,16 +146,6 @@ public class CompassMathTest
 		assertEquals(1.0, appearFade(2, 0.3), EPS);
 	}
 
-	@Test
-	public void nearFadeQuietsOnlyTheLastFewTiles()
-	{
-		assertEquals(0.2, nearFade(0, 4, 0.2), EPS);
-		assertEquals(0.6, nearFade(2, 4, 0.2), EPS);
-		assertEquals(1.0, nearFade(4, 4, 0.2), EPS);
-		assertEquals(1.0, nearFade(25, 4, 0.2), EPS);
-		// Never brighter than full, never below the floor.
-		assertEquals(0.2, nearFade(-1, 4, 0.2), EPS);
-	}
 
 	@Test
 	public void byDistanceMapsNearToFarAndClamps()

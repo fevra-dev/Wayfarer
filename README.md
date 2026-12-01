@@ -29,8 +29,7 @@ Only things that already appear on your minimap are marked.
 ### How it behaves
 
 - **Near and far.** By default, distant dots sit higher in their row, like things on the horizon.
-  Dots are solid at any distance, so their colour holds over every theme. Dots within the last few
-  tiles fade down, since you can already see them on screen.
+  Dots are solid at any distance, so their colour holds over every theme.
 - **Calm movement.** Dots glide rather than jump, and never cross more than half the strip in a
   second. Turning your camera still moves everything instantly.
 - **Crowds.** A crowd standing on one spot shows as one dot, not a growing blob.
