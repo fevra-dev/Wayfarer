@@ -25,7 +25,7 @@ public interface WayfarerConfig extends Config
 		keyName = "shape",
 		name = "Shape",
 		description = "Rounded pill ends, square corners, or pointed tips",
-		position = 0,
+		position = 3,
 		section = stripSection
 	)
 	default StripShape shape()
@@ -37,7 +37,7 @@ public interface WayfarerConfig extends Config
 		keyName = "length",
 		name = "Length",
 		description = "Shortest to longest: Dagger, Scimitar, Longsword, Godsword",
-		position = 1,
+		position = 4,
 		section = stripSection
 	)
 	default StripLength length()
@@ -49,7 +49,7 @@ public interface WayfarerConfig extends Config
 		keyName = "centreOnGameView",
 		name = "Centre on game view",
 		description = "Pin to the true top centre of the game view. Can't be dragged while on",
-		position = 2,
+		position = 5,
 		section = stripSection
 	)
 	default boolean centreOnGameView()
@@ -63,7 +63,7 @@ public interface WayfarerConfig extends Config
 		keyName = "backgroundOpacity",
 		name = "Background opacity",
 		description = "How solid the strip is. 54% or more keeps letters clear over bright scenery",
-		position = 3,
+		position = 1,
 		section = stripSection
 	)
 	default int backgroundOpacity()
@@ -77,7 +77,7 @@ public interface WayfarerConfig extends Config
 		keyName = "uiSize",
 		name = "UI size",
 		description = "Size of the whole strip. Shrinks to fit beside the minimap",
-		position = 4,
+		position = 2,
 		section = stripSection
 	)
 	default int uiSize()
@@ -89,7 +89,7 @@ public interface WayfarerConfig extends Config
 		keyName = "theme",
 		name = "Theme",
 		description = "Wayfarer is minimal; Gielinor, Stone and Scroll match the game. Sets Background opacity to suit (reopen this panel to see it)",
-		position = 5,
+		position = 0,
 		section = stripSection
 	)
 	default CompassTheme theme()
