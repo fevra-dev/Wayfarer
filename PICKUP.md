@@ -2,20 +2,31 @@
 
 ## START HERE
 
-**State (2026-11-30, late):** on branch `strip-over-hitsplats` (from `main` at `ba733e0`), not yet
-in a PR. Merged today: #14 themes (`897874f`), #16 friend markers (`d70e39d`), #17 clan/chat/team
-markers + minimap colours + dot shadow (`38c5c9e`), #18 settings descriptions (`ba733e0`). 40 tests
-pass. Untracked `bin/` and `.serena/` predate this work.
+**State (2026-11-30, night):** `main` at `deb9d7a` (#19 strip over hitsplats, merged). Two
+branches await PRs, and pushing is the operator's (the git hook blocks the agent):
+- `settings-order` (worktree `../Wayfarer-settings-order`, `e00f82c`): Theme / Background opacity /
+  UI size at the top of Strip; new **Marker display** section. Positions and sections only, no key
+  renames. **Operator: "love the settings order".** Still to confirm saved values carried over.
+- `theme-review-fixes` (`10626f5`, from `main`): every finding of the themes review fixed. 45 tests.
+  Needs an in-game look: Scroll rollers on Pill and Pointed now follow the shape; switching theme
+  with an untouched slider still moves it; a tuned slider now stays.
 
 **Next:**
-1. **`strip-over-hitsplats`:** overlay layer `ABOVE_SCENE` to `UNDER_WIDGETS`. RuneLite paints
-   `UNDER_WIDGETS` from `Hooks.drawAboveOverheads()` and `ABOVE_SCENE` from `drawScene()`, so the
-   strip now draws after hitsplats and health bars `[measured: javap, client 1.13.8]`. **Operator
-   in-game check 2026-11-30: passed.** Strip over a health bar (Scroll, centred, 105%), and the bank
-   still covers the strip. Drag and snap with centring off was not separately reported. In a PR.
-2. (settings-copy: merged as #18.)
-3. **Owed reviewer pass** over the themes merge (`c09f0e7..897874f`); the operator merged #14 without it.
-4. **Clan, chat-channel and team-cape dots** not yet seen live; the operator will check with a clanmate.
+1. **Property tests for every bug ever fixed** (operator asked 2026-11-30), then **find the implicit
+   invariants and prove them or find counterexamples**. No new dependency (ADR-0001): exhaustive
+   loops over the finite setting ranges are proofs for that range; say which claims are sampled.
+2. Push both branches and open PRs; in-game checks above.
+3. **Clan, chat-channel and team-cape dots** not yet seen live; the operator will check with a clanmate.
+
+**Themes review (done, 2026-11-30).** Reviewer pass over `c09f0e7..897874f`; one real bug: a
+RuneLite profile switch overwrote Background opacity, because `ConfigManager.switchProfile` loads
+the new profile, then posts a `ConfigChanged` per differing key, and `ProfileChanged` only after
+`[measured: client 1.13.8 sources, lines 206-242]`. Operator chose fix (a): the slider follows a
+theme change only while at the previous theme's default. Also: rollers clipped to the shape
+(operator's choice), one fill shape instead of three, geometry cached per size, ring tests that
+measure thickness (two mutants that passed the old tests now fail), and Pointed needs
+width >= height `[measured: widest failing width = height-1 or -2 at every height 18-74]`, with
+today's margin one pixel (75 vs 74) pinned by `StripLengthTest`.
 
 **Operator notes, 2026-11-30:** hover text approved ("happy with the hover text"). UI size feels
 best at **105% on a 14" MacBook Retina**. The default stays 100%, since one screen shouldn't set it
