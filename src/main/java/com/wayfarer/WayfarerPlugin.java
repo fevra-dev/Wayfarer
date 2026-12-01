@@ -25,7 +25,7 @@ import net.runelite.client.ui.overlay.OverlayManager;
 
 @PluginDescriptor(
 	name = "Wayfarer Compass",
-	description = "A Skyrim-style compass strip: a heading tape that slides as you turn, with nearby players, NPCs and drops marked by direction",
+	description = "A compass along the top of the game view. It turns with your camera and points to nearby players, NPCs, ground items, banks and shops",
 	tags = {"compass", "heading", "direction", "skyrim", "navigation", "immersion", "hud"}
 )
 public class WayfarerPlugin extends Plugin
