@@ -15,6 +15,8 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -144,8 +146,9 @@ class WayfarerOverlay extends Overlay
 	/** Reused per frame so attackable NPCs can be drawn last without a second NPC pass. */
 	private final List<NPC> threats = new ArrayList<>();
 
-	/** Reused per frame so friends draw after strangers, from the same player pass. */
-	private final List<Player> friends = new ArrayList<>();
+	/** Reused per frame: players sorted by group in one pass, then drawn group by group so a friend is never buried. */
+	private final Map<PlayerMarkers.Kind, List<Player>> playersByKind = new EnumMap<>(PlayerMarkers.Kind.class);
+	private final Set<PlayerMarkers.Kind> shownKinds = EnumSet.noneOf(PlayerMarkers.Kind.class);
 	/** Reused per frame: the main world view plus one per boat. */
 	private final List<WorldView> views = new ArrayList<>();
 	/**
@@ -223,7 +226,7 @@ class WayfarerOverlay extends Overlay
 		markerFarY = LABEL_BAND + (int) Math.round(MARKER_FAR_IN_LANE * markerScale);
 		double iconScale = config.iconSize() / 100.0;
 		iconSize = (int) Math.round(ICON_SIZE * iconScale);
-		int base = config.showPlayers() || config.showFriends() || config.showMonsters() || config.showNpcs() || config.showItems()
+		int base = config.showPlayers() || config.showFriends() || config.showClan() || config.showChat() || config.showTeam() || config.showMonsters() || config.showNpcs() || config.showItems()
 			? LABEL_BAND + (int) Math.round(MARKER_LANE * markerScale) : LABEL_BAND;
 		iconTopY = base + 1;
 		stripHeight = base + (anyIconGroupShown() ? (int) Math.round(ICON_LANE * iconScale) : 0);
@@ -485,8 +488,9 @@ class WayfarerOverlay extends Overlay
 
 	/**
 	 * Draw order is deliberate, least urgent first: ground items (red),
-	 * non-attackable NPCs (yellow), other players (white), friends (green),
-	 * attackable NPCs (orange) last — a threat marker is never buried under a crowd.
+	 * non-attackable NPCs (yellow), other players (white), team capes (blue),
+	 * chat channel (purple), clan (orange), friends (green),
+	 * attackable NPCs (cyan) last — a threat marker is never buried under a crowd.
 	 *
 	 * Only NPCs the minimap itself would draw are marked. Some content
 	 * uses invisible NPCs to drive mechanics; the minimap hides those and
@@ -586,16 +590,18 @@ class WayfarerOverlay extends Overlay
 				}
 			}
 		}
-		boolean showPlayers = config.showPlayers();
-		boolean showFriends = config.showFriends();
-		if ((showPlayers || showFriends) && !PvpAreas.hidesPlayers(
+		shownKinds.clear();
+		addIf(shownKinds, config.showPlayers(), PlayerMarkers.Kind.PLAYER);
+		addIf(shownKinds, config.showTeam(), PlayerMarkers.Kind.TEAM);
+		addIf(shownKinds, config.showChat(), PlayerMarkers.Kind.CHAT);
+		addIf(shownKinds, config.showClan(), PlayerMarkers.Kind.CLAN);
+		addIf(shownKinds, config.showFriends(), PlayerMarkers.Kind.FRIEND);
+		if (!shownKinds.isEmpty() && !PvpAreas.hidesPlayers(
 			client.getVarbitValue(VarbitID.INSIDE_WILDERNESS) == 1,
 			client.getVarbitValue(VarbitID.PVP_AREA_CLIENT) == 1,
 			client.getWorldType()))
 		{
-			Color playerColor = config.playerColor();
-			Color friendColor = config.friendColor();
-			friends.clear();
+			int myTeam = local.getTeam();
 			for (WorldView view : views)
 			{
 				for (Player player : view.players())
@@ -604,22 +610,24 @@ class WayfarerOverlay extends Overlay
 					{
 						continue;
 					}
-					Color color = PlayerMarkers.colorFor(player.isFriend(), showPlayers, showFriends, playerColor, friendColor);
-					if (color == friendColor)
+					PlayerMarkers.Kind kind = PlayerMarkers.kindOf(player.isFriend(),
+						player.isClanMember(), player.isFriendsChatMember(),
+						PlayerMarkers.sameTeam(myTeam, player.getTeam()), shownKinds);
+					if (kind != null)
 					{
-						friends.add(player);
-					}
-					else if (color != null)
-					{
-						drawMarker(graphics, frame, player, mainWorldLocation(player), color);
+						playersByKind.computeIfAbsent(kind, k -> new ArrayList<>()).add(player);
 					}
 				}
 			}
-			for (Player friend : friends)
+			for (Map.Entry<PlayerMarkers.Kind, List<Player>> group : playersByKind.entrySet())
 			{
-				drawMarker(graphics, frame, friend, mainWorldLocation(friend), friendColor);
+				Color color = playerColor(group.getKey());
+				for (Player player : group.getValue())
+				{
+					drawMarker(graphics, frame, player, mainWorldLocation(player), color);
+				}
+				group.getValue().clear();
 			}
-			friends.clear();
 		}
 		Color monsterColor = config.monsterColor();
 		for (NPC threat : threats)
@@ -679,6 +687,31 @@ class WayfarerOverlay extends Overlay
 		}
 		s.frame = frameNumber;
 		return s;
+	}
+
+	private static void addIf(Set<PlayerMarkers.Kind> kinds, boolean on, PlayerMarkers.Kind kind)
+	{
+		if (on)
+		{
+			kinds.add(kind);
+		}
+	}
+
+	private Color playerColor(PlayerMarkers.Kind kind)
+	{
+		switch (kind)
+		{
+			case FRIEND:
+				return config.friendColor();
+			case CLAN:
+				return config.clanColor();
+			case CHAT:
+				return config.chatColor();
+			case TEAM:
+				return config.teamColor();
+			default:
+				return config.playerColor();
+		}
 	}
 
 	private boolean anyIconGroupShown()
@@ -860,6 +893,10 @@ class WayfarerOverlay extends Overlay
 		{
 			return;
 		}
+		// The minimap's dots sit on a 1px black shadow; so do these, which also
+		// keeps a light dot readable on the light Scroll theme.
+		graphics.setColor(Palette.withAlpha(Palette.MINIMAP_SHADOW, alpha));
+		graphics.fillOval(x - size / 2, y - size / 2 + 1, size, size);
 		graphics.setColor(Palette.withAlpha(color, alpha));
 		graphics.fillOval(x - size / 2, y - size / 2, size, size);
 	}

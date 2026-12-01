@@ -18,8 +18,10 @@ import java.awt.Color;
  *   use SNOW_WHITE (still not pure white), which keeps 4.5:1 over bright
  *   scenery down to a 54% strip where PAPER needs 65% (contrast-sweep).
  * - Surfaces are warm black, never pure black or cool gray.
- * - Marker colors are classification, nothing else. They are the defaults;
- *   players can recolor markers in the config panel.
+ * - Marker colours copy the minimap's own dots (the MINIMAP_ colours),
+ *   so the strip reads like the minimap. Monsters are the one exception:
+ *   the game draws every NPC yellow, and MONSTER_CYAN marks the ones you
+ *   can attack. These are defaults; players can recolour any marker.
  */
 final class Palette
 {
@@ -32,44 +34,55 @@ final class Palette
 	/** The single accent: dial-illumination amber. Pointing only. */
 	static final Color AMBER = new Color(0xE8, 0xA0, 0x20);
 
-	/**
-	 * Marker for attackable NPCs (combat level &gt; 0). Signal orange: the
-	 * warning colour, one step short of alarm red, and far enough round
-	 * the hue wheel from AMBER (~22 vs ~38 degrees, with RESULT_YELLOW at
-	 * ~52) that the pointing accent stays unique.
-	 */
-	static final Color SIGNAL_ORANGE = new Color(0xE8, 0x70, 0x2A);
-
-	/**
-	 * Marker for ground items. Red because the minimap already draws items
-	 * as red dots: color as function means matching the meaning players
-	 * already know. Deliberately dark (CIE L* ~42): at 4px, colours are told
-	 * apart by lightness more than hue, so the warm markers step down in
-	 * lightness — white 96, yellow 75, orange 61, red 42.
-	 */
-	static final Color SIGNAL_RED = new Color(0xB8, 0x30, 0x2A);
-
-	/**
-	 * Marker for other players. Braun snow white — deliberately brighter
-	 * than PAPER so player dots read above the tape's own marks.
-	 */
+	/** Braun snow white — the Wayfarer theme's letters (see the rules above). */
 	static final Color SNOW_WHITE = new Color(0xF5, 0xF2, 0xED);
 
 	/**
-	 * Marker for players on your friends list: the minimap's own friend dot,
-	 * sampled from an in-game screenshot (2026-11-30; a player dot in the
-	 * same image read exactly #FFFFFF, so the capture is true). RuneLite
-	 * keeps the game's dot images and the wiki gives no hex. Pure, unlike
-	 * the softened Braun colours here, because it copies a colour players
-	 * already read as "friend". Weak on Scroll (1.55:1), as white is (1.91:1).
+	 * Marker for attackable NPCs (combat level &gt; 0). Our own colour, since
+	 * the minimap draws every NPC yellow. Cyan because every warm hue is
+	 * taken by a minimap dot (red items, orange clan, yellow NPCs) and cyan
+	 * is the widest free gap, between friend green and team blue. Chosen by
+	 * the operator 2026-11-30: 7.3:1 on Gielinor, 4.7:1 on Stone.
 	 */
-	static final Color FRIEND_GREEN = new Color(0x00, 0xFF, 0x00);
+	static final Color MONSTER_CYAN = new Color(0x00, 0xE0, 0xE0);
+
+	// The minimap's own dot colours. Each game dot is a 4x4 sprite shaded
+	// like a lit ball over a 1px black shadow; these are its lit face, read
+	// from the wiki's sprite images (2026-11-30) unless noted.
+
+	/** Ground items. Sprite face #FE0C0C (highlight #FF3434, shade #CE0000). */
+	static final Color MINIMAP_RED = new Color(0xFE, 0x0C, 0x0C);
+
+	/** Other players. Sprite face #FEFEFE. */
+	static final Color MINIMAP_WHITE = new Color(0xFE, 0xFE, 0xFE);
 
 	/**
-	 * Marker for non-attackable NPCs. Braun result yellow, kept clearly
-	 * yellower than AMBER so the pointing accent stays unique.
+	 * Friends. No wiki sprite was reachable; sampled from an in-game
+	 * screenshot instead, where a player dot read exactly #FFFFFF as a check.
 	 */
-	static final Color RESULT_YELLOW = new Color(0xD4, 0xB8, 0x00);
+	static final Color MINIMAP_GREEN = new Color(0x00, 0xFF, 0x00);
+
+	/**
+	 * Chat-channel members. The wiki's sprite for this is named "clan marker"
+	 * because it predates 2021, when the friends chat was still called clan
+	 * chat. Sprite face #AA00BE.
+	 */
+	static final Color MINIMAP_PURPLE = new Color(0xAA, 0x00, 0xBE);
+
+	/**
+	 * Clan members. Sprite face #FF8A00 (shade #D07C18, #9C5F16), from the
+	 * wiki's Minimap_clan_chat_marker.png, which the wiki labels orange.
+	 */
+	static final Color MINIMAP_ORANGE = new Color(0xFF, 0x8A, 0x00);
+
+	/** Players wearing your team cape. Sprite face #136EF7. */
+	static final Color MINIMAP_BLUE = new Color(0x13, 0x6E, 0xF7);
+
+	/** NPCs you can't attack. Sprite face #FCFC02. */
+	static final Color MINIMAP_YELLOW = new Color(0xFC, 0xFC, 0x02);
+
+	/** The dots' shadow, as the game draws it (#000001). */
+	static final Color MINIMAP_SHADOW = new Color(0x00, 0x00, 0x01);
 
 	private Palette()
 	{

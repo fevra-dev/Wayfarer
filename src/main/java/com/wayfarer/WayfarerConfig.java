@@ -126,13 +126,13 @@ public interface WayfarerConfig extends Config
 	)
 	default Color playerColor()
 	{
-		return Palette.SNOW_WHITE;
+		return Palette.MINIMAP_WHITE;
 	}
 
 	@ConfigItem(
 		keyName = "showFriends",
 		name = "Friends",
-		description = "Mark players on your friends list in their own colour. Works with Players off, for a friends-only view. Never in the Wilderness or on PvP worlds",
+		description = "Mark players on your friends list. Works with Players off, for a friends-only view. Never in the Wilderness or on PvP worlds",
 		position = 3,
 		section = markersSection
 	)
@@ -151,14 +151,89 @@ public interface WayfarerConfig extends Config
 	)
 	default Color friendColor()
 	{
-		return Palette.FRIEND_GREEN;
+		return Palette.MINIMAP_GREEN;
+	}
+
+	@ConfigItem(
+		keyName = "showClan",
+		name = "Clan",
+		description = "Mark members of your clan. Works with Players off. Never in the Wilderness or on PvP worlds",
+		position = 5,
+		section = markersSection
+	)
+	default boolean showClan()
+	{
+		return true;
+	}
+
+	@Alpha
+	@ConfigItem(
+		keyName = "clanColor",
+		name = "Clan colour",
+		description = "Colour of clan markers",
+		position = 6,
+		section = markersSection
+	)
+	default Color clanColor()
+	{
+		return Palette.MINIMAP_ORANGE;
+	}
+
+	@ConfigItem(
+		keyName = "showChat",
+		name = "Chat channel",
+		description = "Mark members of the chat channel you're in. Works with Players off. Never in the Wilderness or on PvP worlds",
+		position = 7,
+		section = markersSection
+	)
+	default boolean showChat()
+	{
+		return true;
+	}
+
+	@Alpha
+	@ConfigItem(
+		keyName = "chatColor",
+		name = "Chat channel colour",
+		description = "Colour of chat-channel markers",
+		position = 8,
+		section = markersSection
+	)
+	default Color chatColor()
+	{
+		return Palette.MINIMAP_PURPLE;
+	}
+
+	@ConfigItem(
+		keyName = "showTeam",
+		name = "Team cape",
+		description = "Mark players wearing the same team cape as you. Works with Players off. Never in the Wilderness or on PvP worlds",
+		position = 9,
+		section = markersSection
+	)
+	default boolean showTeam()
+	{
+		return true;
+	}
+
+	@Alpha
+	@ConfigItem(
+		keyName = "teamColor",
+		name = "Team cape colour",
+		description = "Colour of team-cape markers",
+		position = 10,
+		section = markersSection
+	)
+	default Color teamColor()
+	{
+		return Palette.MINIMAP_BLUE;
 	}
 
 	@ConfigItem(
 		keyName = "showMonsters",
 		name = "Monsters",
 		description = "Mark NPCs you can attack",
-		position = 5,
+		position = 11,
 		section = markersSection
 	)
 	default boolean showMonsters()
@@ -171,19 +246,19 @@ public interface WayfarerConfig extends Config
 		keyName = "monsterColor",
 		name = "Monster colour",
 		description = "Colour of markers for NPCs you can attack",
-		position = 6,
+		position = 12,
 		section = markersSection
 	)
 	default Color monsterColor()
 	{
-		return Palette.SIGNAL_ORANGE;
+		return Palette.MONSTER_CYAN;
 	}
 
 	@ConfigItem(
 		keyName = "showNpcs",
 		name = "Other NPCs",
 		description = "Mark NPCs you can't attack, such as bankers and shopkeepers",
-		position = 7,
+		position = 13,
 		section = markersSection
 	)
 	default boolean showNpcs()
@@ -196,19 +271,19 @@ public interface WayfarerConfig extends Config
 		keyName = "npcColor",
 		name = "Other NPC colour",
 		description = "Colour of markers for NPCs you can't attack",
-		position = 8,
+		position = 14,
 		section = markersSection
 	)
 	default Color npcColor()
 	{
-		return Palette.RESULT_YELLOW;
+		return Palette.MINIMAP_YELLOW;
 	}
 
 	@ConfigItem(
 		keyName = "showItems",
 		name = "Ground items",
 		description = "Mark tiles with items on the ground, such as drops. One marker per tile, like the minimap's red dot",
-		position = 9,
+		position = 15,
 		section = markersSection
 	)
 	default boolean showItems()
@@ -221,12 +296,12 @@ public interface WayfarerConfig extends Config
 		keyName = "itemColor",
 		name = "Ground item colour",
 		description = "Colour of ground item markers",
-		position = 10,
+		position = 16,
 		section = markersSection
 	)
 	default Color itemColor()
 	{
-		return Palette.SIGNAL_RED;
+		return Palette.MINIMAP_RED;
 	}
 
 	@Range(min = 4, max = 50)
@@ -234,7 +309,7 @@ public interface WayfarerConfig extends Config
 		keyName = "nearbyRange",
 		name = "Range",
 		description = "How far away, in tiles, something can be and still get a marker",
-		position = 11,
+		position = 17,
 		section = markersSection
 	)
 	default int nearbyRange()
@@ -246,7 +321,7 @@ public interface WayfarerConfig extends Config
 		keyName = "distanceAsHeight",
 		name = "Distance as height",
 		description = "Raise markers the further away they are: close things sit at the bottom of the strip, things at the edge of range near the top",
-		position = 12,
+		position = 18,
 		section = markersSection
 	)
 	default boolean distanceAsHeight()
@@ -258,7 +333,7 @@ public interface WayfarerConfig extends Config
 		keyName = "distanceAsSize",
 		name = "Distance as size",
 		description = "Shrink markers the further away they are: close things draw large, things at the edge of range small. Works together with distance as height",
-		position = 13,
+		position = 19,
 		section = markersSection
 	)
 	default boolean distanceAsSize()
@@ -270,7 +345,7 @@ public interface WayfarerConfig extends Config
 		keyName = "shrinkWhenZoomedOut",
 		name = "Shrink when zoomed out",
 		description = "Like looking down from higher up: the further out your camera is zoomed, the smaller every marker draws",
-		position = 14,
+		position = 20,
 		section = markersSection
 	)
 	default boolean shrinkWhenZoomedOut()
@@ -284,7 +359,7 @@ public interface WayfarerConfig extends Config
 		keyName = "markerSize",
 		name = "Marker size",
 		description = "Size of the dots, on top of UI size. The strip grows taller to fit larger dots",
-		position = 15,
+		position = 21,
 		section = markersSection
 	)
 	default int markerSize()
