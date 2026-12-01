@@ -25,7 +25,7 @@ public interface WayfarerConfig extends Config
 		keyName = "shape",
 		name = "Shape",
 		description = "Rounded pill ends, square corners, or pointed tips",
-		position = 3,
+		position = 2,
 		section = stripSection
 	)
 	default StripShape shape()
@@ -37,7 +37,7 @@ public interface WayfarerConfig extends Config
 		keyName = "length",
 		name = "Length",
 		description = "Shortest to longest: Dagger, Scimitar, Longsword, Godsword",
-		position = 4,
+		position = 3,
 		section = stripSection
 	)
 	default StripLength length()
@@ -77,7 +77,7 @@ public interface WayfarerConfig extends Config
 		keyName = "uiSize",
 		name = "UI size",
 		description = "Size of the whole strip. Shrinks to fit beside the minimap",
-		position = 2,
+		position = 4,
 		section = stripSection
 	)
 	default int uiSize()

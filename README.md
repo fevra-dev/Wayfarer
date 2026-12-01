@@ -51,9 +51,9 @@ Only things that already appear on your minimap are marked.
 |---|---|---|
 | Theme | Wayfarer | *Wayfarer* is minimal and see-through. *Gielinor*, *Stone* and *Scroll* match the game's own interface. Choosing one moves Background opacity to suit it (Wayfarer 42%, the others solid), unless you've set opacity yourself |
 | Background opacity | 42% | How solid the strip is. Over very bright fog or pale stone the letters are easier to read at 54% or above |
-| UI size | 100% | Scales the whole strip, 50% to 200%. Length grows with it up to 125%; beyond that only letters, markers and icons grow. Where the minimap leaves too little room, the whole strip shrinks to fit, keeping its proportions |
 | Shape | Pill | *Pill*, *Square* or *Pointed* ends |
 | Length | Scimitar | *Dagger*, *Scimitar*, *Longsword* or *Godsword*, shortest to longest |
+| UI size | 100% | Scales the whole strip, 50% to 200%. Length grows with it up to 125%; beyond that only letters, markers and icons grow. Where the minimap leaves too little room, the whole strip shrinks to fit, keeping its proportions |
 | Centre on game view | On | Pins the strip to the true top centre. RuneLite's own top-centre spot sits a little left of centre, because it centres on the area beside the minimap |
 
 The four themes, each shown with a different shape and length, all at 100% UI size:
