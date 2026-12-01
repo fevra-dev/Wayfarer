@@ -304,13 +304,20 @@ public interface WayfarerConfig extends Config
 		return Palette.MINIMAP_RED;
 	}
 
+	@ConfigSection(
+		name = "Marker display",
+		description = "How far markers reach and how they are drawn",
+		position = 2
+	)
+	String markerDisplaySection = "markerDisplay";
+
 	@Range(min = 4, max = 50)
 	@ConfigItem(
 		keyName = "nearbyRange",
 		name = "Range",
 		description = "How far away, in tiles, things get a marker",
-		position = 17,
-		section = markersSection
+		position = 0,
+		section = markerDisplaySection
 	)
 	default int nearbyRange()
 	{
@@ -321,8 +328,8 @@ public interface WayfarerConfig extends Config
 		keyName = "distanceAsHeight",
 		name = "Distance as height",
 		description = "Draw markers higher the further away they are",
-		position = 18,
-		section = markersSection
+		position = 1,
+		section = markerDisplaySection
 	)
 	default boolean distanceAsHeight()
 	{
@@ -333,8 +340,8 @@ public interface WayfarerConfig extends Config
 		keyName = "distanceAsSize",
 		name = "Distance as size",
 		description = "Draw markers smaller the further away they are",
-		position = 19,
-		section = markersSection
+		position = 2,
+		section = markerDisplaySection
 	)
 	default boolean distanceAsSize()
 	{
@@ -345,8 +352,8 @@ public interface WayfarerConfig extends Config
 		keyName = "shrinkWhenZoomedOut",
 		name = "Shrink when zoomed out",
 		description = "Draw markers smaller when the camera is zoomed out",
-		position = 20,
-		section = markersSection
+		position = 3,
+		section = markerDisplaySection
 	)
 	default boolean shrinkWhenZoomedOut()
 	{
@@ -359,8 +366,8 @@ public interface WayfarerConfig extends Config
 		keyName = "markerSize",
 		name = "Marker size",
 		description = "Dot size, on top of UI size",
-		position = 21,
-		section = markersSection
+		position = 4,
+		section = markerDisplaySection
 	)
 	default int markerSize()
 	{
@@ -370,7 +377,7 @@ public interface WayfarerConfig extends Config
 	@ConfigSection(
 		name = "Map icons",
 		description = "The minimap's icons, shown in their direction",
-		position = 2
+		position = 3
 	)
 	String mapIconsSection = "mapIcons";
 
