@@ -104,18 +104,6 @@ final class CompassMath
 	}
 
 	/**
-	 * Marker range under "range follows zoom": the full range when zoomed
-	 * all the way out (zoomIn 0), shrinking linearly to minFraction of it
-	 * when zoomed all the way in (zoomIn 1). Never below floorTiles (or the
-	 * full range, if that is smaller).
-	 */
-	static double zoomedRange(double rangeTiles, double zoomIn, double minFraction, double floorTiles)
-	{
-		double z = Math.max(0.0, Math.min(1.0, zoomIn));
-		return Math.max(Math.min(floorTiles, rangeTiles), rangeTiles * (1.0 - (1.0 - minFraction) * z));
-	}
-
-	/**
 	 * True when a marker's true bearing has jumped more than snapDegrees from
 	 * where it is shown — e.g. someone running straight through you, whose
 	 * bearing flips ~180 degrees. Easing that would slide the marker the

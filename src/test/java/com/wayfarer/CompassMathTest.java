@@ -9,7 +9,6 @@ import static com.wayfarer.CompassMath.isFlip;
 import static com.wayfarer.CompassMath.screenOffsetFraction;
 import static com.wayfarer.CompassMath.signedDeltaDegrees;
 import static com.wayfarer.CompassMath.smoothBearing;
-import static com.wayfarer.CompassMath.zoomedRange;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import org.junit.Test;
@@ -111,20 +110,6 @@ public class CompassMathTest
 			b = smoothBearing(b, 10, 0.016, 0.2, 120);
 		}
 		assertEquals(10.0, b, 0.01);
-	}
-
-	@Test
-	public void zoomedRangeNarrowsAsYouZoomIn()
-	{
-		assertEquals(25.0, zoomedRange(25, 0.0, 0.35, 4), EPS);
-		assertEquals(8.75, zoomedRange(25, 1.0, 0.35, 4), EPS);
-		assertEquals(16.875, zoomedRange(25, 0.5, 0.35, 4), EPS);
-		// Clamped zoom.
-		assertEquals(25.0, zoomedRange(25, -0.3, 0.35, 4), EPS);
-		// Never narrower than the floor: 9 tiles zoomed in would be 3.15.
-		assertEquals(4.0, zoomedRange(9, 1.0, 0.35, 4), EPS);
-		// Unless the full range is already smaller than the floor.
-		assertEquals(3.0, zoomedRange(3, 1.0, 0.35, 4), EPS);
 	}
 
 	@Test

@@ -267,22 +267,10 @@ public interface WayfarerConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "rangeFollowsZoom",
-		name = "Range follows zoom",
-		description = "Zoomed all the way out, markers reach your full Range; zooming in narrows them to the nearer third or so, the way the minimap shows less as it zooms in",
-		position = 14,
-		section = markersSection
-	)
-	default boolean rangeFollowsZoom()
-	{
-		return false;
-	}
-
-	@ConfigItem(
 		keyName = "shrinkWhenZoomedOut",
 		name = "Shrink when zoomed out",
 		description = "Like looking down from higher up: the further out your camera is zoomed, the smaller every marker draws",
-		position = 15,
+		position = 14,
 		section = markersSection
 	)
 	default boolean shrinkWhenZoomedOut()
@@ -296,7 +284,7 @@ public interface WayfarerConfig extends Config
 		keyName = "markerSize",
 		name = "Marker size",
 		description = "Size of the dots, on top of UI size. The strip grows taller to fit larger dots",
-		position = 16,
+		position = 15,
 		section = markersSection
 	)
 	default int markerSize()

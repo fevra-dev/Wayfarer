@@ -85,10 +85,6 @@ class WayfarerOverlay extends Overlay
 		InterfaceID.ToplevelOsrsStretch.MAP_CONTAINER, InterfaceID.ToplevelOsrsStretch.ORBS,
 		InterfaceID.ToplevelPreEoc.MAP_CONTAINER, InterfaceID.ToplevelPreEoc.ORBS,
 	};
-	/** Range follows zoom: fraction of the full range left when zoomed all the way in. */
-	private static final double ZOOM_MIN_RANGE_FRACTION = 0.35;
-	/** ...but never narrower than this; at 1-3 tiles the strip empties out. */
-	private static final double ZOOM_RANGE_FLOOR_TILES = 4.0;
 
 	/** Caret alpha for every theme: the caret is a hairline, drawn just short of opaque. */
 	private static final int CARET_ALPHA = 230;
@@ -463,10 +459,8 @@ class WayfarerOverlay extends Overlay
 	{
 		final double heading;
 		final LocalPoint me;
-		/** Cutoff: markers beyond this are not drawn (narrows with zoom). */
+		/** Range in local units: the cutoff, and the scale for height and size. */
 		final int rangeLocal;
-		/** Scale for height, size and fade: always the full Range, so zoom never resizes a marker. */
-		final int scaleLocal;
 		final int centerX;
 		final int halfWidth;
 		final int nearY;
@@ -474,13 +468,12 @@ class WayfarerOverlay extends Overlay
 		final int nearSize;
 		final int farSize;
 
-		Frame(double heading, LocalPoint me, int rangeLocal, int scaleLocal, int centerX, int halfWidth,
+		Frame(double heading, LocalPoint me, int rangeLocal, int centerX, int halfWidth,
 			int nearY, int farY, int nearSize, int farSize)
 		{
 			this.heading = heading;
 			this.me = me;
 			this.rangeLocal = rangeLocal;
-			this.scaleLocal = scaleLocal;
 			this.centerX = centerX;
 			this.halfWidth = halfWidth;
 			this.nearY = nearY;
@@ -518,14 +511,7 @@ class WayfarerOverlay extends Overlay
 			return;
 		}
 		boolean bySize = config.distanceAsSize();
-		double rangeTiles = config.rangeFollowsZoom()
-			? CompassMath.zoomedRange(config.nearbyRange(), zoomIn(), ZOOM_MIN_RANGE_FRACTION, ZOOM_RANGE_FLOOR_TILES)
-			: config.nearbyRange();
-		// Zoom narrows only the cutoff. Height, size and fade scale against the
-		// full Range, so a player standing still keeps the same marker however
-		// you zoom -- zooming out used to make existing markers grow.
-		Frame frame = new Frame(heading, me, (int) Math.round(rangeTiles * LOCAL_TILE_SIZE),
-			config.nearbyRange() * LOCAL_TILE_SIZE, centerX, halfWidth,
+		Frame frame = new Frame(heading, me, config.nearbyRange() * LOCAL_TILE_SIZE, centerX, halfWidth,
 			markerRailY, config.distanceAsHeight() ? markerFarY : markerRailY,
 			bySize ? MARKER_NEAR_SIZE : MARKER_DOT_SIZE, bySize ? MARKER_FAR_SIZE : MARKER_DOT_SIZE);
 
@@ -776,7 +762,7 @@ class WayfarerOverlay extends Overlay
 			return;
 		}
 		long distSq = (long) dxEast * dxEast + (long) dyNorth * dyNorth;
-		if (distSq > (long) frame.scaleLocal * frame.scaleLocal)
+		if (distSq > (long) frame.rangeLocal * frame.rangeLocal)
 		{
 			return;
 		}
@@ -862,7 +848,7 @@ class WayfarerOverlay extends Overlay
 		// dots dull. Only the strip's ends and the fade-in lower it, times the
 		// colour's own alpha.
 		double dist = Math.sqrt((double) distSq);
-		double distFraction = dist / frame.scaleLocal;
+		double distFraction = dist / frame.rangeLocal;
 		double appear = CompassMath.appearFade(clockSeconds - shown.born, MARKER_FADE_IN_SECONDS);
 		int alpha = (int) Math.round(edge * appear * color.getAlpha());
 
