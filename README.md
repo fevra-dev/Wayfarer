@@ -16,6 +16,7 @@ what's around you and which way it is.
 | Dot | Meaning |
 |---|---|
 | White | Another player |
+| Green | A player on your friends list |
 | Orange | An NPC you can attack |
 | Yellow | Any other NPC |
 | Red | Items on the ground, such as drops (one dot per tile, like the minimap) |
@@ -28,7 +29,8 @@ Only things that already appear on your minimap are marked.
 ### How it behaves
 
 - **Near and far.** By default, distant dots sit higher in their row, like things on the horizon.
-  Dots within the last few tiles fade down, since you can already see them on screen.
+  Dots are solid at any distance, so their colour holds over every theme. Dots within the last few
+  tiles fade down, since you can already see them on screen.
 - **Calm movement.** Dots glide rather than jump, and never cross more than half the strip in a
   second. Turning your camera still moves everything instantly.
 - **Crowds.** A crowd standing on one spot shows as one dot, not a growing blob.
@@ -65,7 +67,7 @@ Only things that already appear on your minimap are marked.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Players, Monsters, Other NPCs, Ground items | On | Each kind of dot has its own switch and colour picker (with transparency) |
+| Players, Friends, Monsters, Other NPCs, Ground items | On | Each kind of dot has its own switch and colour picker (with transparency). Friends works with Players off, for a friends-only view |
 | Range | 30 tiles | How far away something can be and still get a dot (4 to 50) |
 | Distance as height | On | Distant dots sit higher in their row |
 | Distance as size | Off | Distant dots draw smaller |

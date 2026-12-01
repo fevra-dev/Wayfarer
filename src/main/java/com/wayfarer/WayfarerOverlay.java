@@ -858,14 +858,16 @@ class WayfarerOverlay extends Overlay
 			return;
 		}
 
-		// Nearer reads stronger (230 alpha falling to 120 at the range cap),
-		// except the last few tiles, which go quiet (see nearFade). Times the
-		// strip's own edge fade and the user's chosen transparency.
+		// Solid at any distance: a see-through dot takes on the strip's colour
+		// (white went grey on Gielinor) and whatever dot lies under it (a
+		// friend's green went pale over a stranger's white). Distance is shown
+		// by height and size instead. Only the strip's ends, the fade-in and
+		// the last few tiles (see nearFade) lower it, times the colour's own alpha.
 		double dist = Math.sqrt((double) distSq);
 		double distFraction = dist / frame.scaleLocal;
 		double near = CompassMath.nearFade(dist / LOCAL_TILE_SIZE, NEAR_FADE_TILES, NEAR_FADE_FLOOR);
 		double appear = CompassMath.appearFade(clockSeconds - shown.born, MARKER_FADE_IN_SECONDS);
-		int alpha = (int) (edge * near * appear * (230 - 110 * distFraction) * color.getAlpha() / 255.0);
+		int alpha = (int) Math.round(edge * near * appear * color.getAlpha());
 
 		int x = frame.centerX + (int) Math.round(fraction * frame.halfWidth);
 		int y = CompassMath.byDistance(distFraction, frame.nearY, frame.farY);
